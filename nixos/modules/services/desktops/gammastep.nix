@@ -136,8 +136,8 @@ in
     environment.systemPackages = [ cfg.package ];
 
     services.geoclue2.appConfig.gammastep = {
-      isAllowed = true;
-      isSystem = true;
+      allowed = true;
+      system = true;
     };
 
     systemd.user.services.gammastep =
