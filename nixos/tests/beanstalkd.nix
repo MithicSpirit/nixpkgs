@@ -1,7 +1,7 @@
-import ./make-test-python.nix ({ pkgs, lib, ... }:
+{ pkgs, ... }:
 
 let
-  pythonEnv = pkgs.python3.withPackages (p: [p.beanstalkc]);
+  pythonEnv = pkgs.python3.withPackages (p: [ p.beanstalkc ]);
 
   produce = pkgs.writeScript "produce.py" ''
     #!${pythonEnv.interpreter}
@@ -26,11 +26,11 @@ let
 in
 {
   name = "beanstalkd";
-  meta.maintainers = [ lib.maintainers.aanderse ];
 
   nodes.machine =
     { ... }:
-    { services.beanstalkd.enable = true;
+    {
+      services.beanstalkd.enable = true;
     };
 
   testScript = ''
@@ -46,4 +46,4 @@ in
         "${consume}"
     )
   '';
-})
+}

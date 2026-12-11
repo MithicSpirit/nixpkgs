@@ -4,31 +4,28 @@
   fetchFromGitHub,
 }:
 
-let
-  version = "1.0.3";
-in
-buildPecl rec {
-  inherit version;
+buildPecl (finalAttrs: {
   pname = "opentelemetry";
+  version = "1.5.0";
 
   src = fetchFromGitHub {
     owner = "open-telemetry";
     repo = "opentelemetry-php-instrumentation";
-    rev = version;
-    hash = "sha256-KqLbKnAHxXbldNYVN7eMQ7NdZmPecu0UKHQdlUm7Ur0=";
+    tag = finalAttrs.version;
+    hash = "sha256-axQfDn9usqmvdOaRacsXZND1zOMpbOFxHSKPt9F4t3M=";
   };
 
-  sourceRoot = "${src.name}/ext";
+  sourceRoot = "${finalAttrs.src.name}/ext";
 
   env.NIX_CFLAGS_COMPILE = "-Wno-parentheses-equality";
 
   doCheck = true;
 
-  meta = with lib; {
-    changelog = "https://github.com/open-telemetry/opentelemetry-php-instrumentation/releases/tag/${version}";
+  meta = {
+    changelog = "https://github.com/open-telemetry/opentelemetry-php-instrumentation/releases/tag/${finalAttrs.version}";
     description = "OpenTelemetry PHP auto-instrumentation extension";
     homepage = "https://opentelemetry.io/";
-    license = licenses.asl20;
-    maintainers = with maintainers; [ gaelreyrol ];
+    license = lib.licenses.asl20;
+    maintainers = [ ];
   };
-}
+})

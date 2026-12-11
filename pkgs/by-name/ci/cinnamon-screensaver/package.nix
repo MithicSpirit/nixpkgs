@@ -1,50 +1,51 @@
-{ lib
-, stdenv
-, fetchFromGitHub
-, pkg-config
-, meson
-, ninja
-, glib
-, dbus
-, gettext
-, cinnamon-desktop
-, cinnamon-common
-, intltool
-, libxslt
-, gtk3
-, libgnomekbd
-, caribou
-, libtool
-, wrapGAppsHook3
-, gobject-introspection
-, python3
-, pam
-, cairo
-, xapp
-, xdotool
-, xorg
-, iso-flags-png-320x240
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  pkg-config,
+  meson,
+  ninja,
+  glib,
+  dbus,
+  gettext,
+  cinnamon-desktop,
+  cinnamon,
+  gtk3,
+  wrapGAppsHook3,
+  gobject-introspection,
+  python3,
+  pam,
+  cairo,
+  xdotool,
+  libxrandr,
+  libxinerama,
+  libxext,
+  libx11,
+  iso-flags-png-320x240,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "cinnamon-screensaver";
-  version = "6.2.0";
+  version = "6.8.1";
 
   src = fetchFromGitHub {
     owner = "linuxmint";
-    repo = pname;
-    rev = version;
-    hash = "sha256-hXgDTQnOlskzyOogvk7BQ9iJ3oXRtgUUX5bXtgD+gFo=";
+    repo = "cinnamon-screensaver";
+    tag = finalAttrs.version;
+    hash = "sha256-boeCos+btHcCwdXYIspChIVzWqS+QDNLVet2K0/BuKk=";
   };
+
+  patches = [
+    # Do not override GI_TYPELIB_PATH set by wrapGAppsHook3.
+    # https://github.com/linuxmint/cinnamon-screensaver/pull/456#discussion_r1702738776.
+    ./preserve-existing-gi-typelib-path.patch
+  ];
 
   nativeBuildInputs = [
     pkg-config
     wrapGAppsHook3
     gettext
-    intltool
     dbus # for meson.build
-    libxslt
-    libtool
     meson
     ninja
     gobject-introspection
@@ -55,49 +56,47 @@ stdenv.mkDerivation rec {
     gtk3
     glib
 
-    xorg.libXext
-    xorg.libXinerama
-    xorg.libX11
-    xorg.libXrandr
+    libxext
+    libxinerama
+    libx11
+    libxrandr
 
-    (python3.withPackages (pp: with pp; [
-      pygobject3
-      setproctitle
-      python-xapp
-      pycairo
-    ]))
-    xapp
+    (python3.withPackages (
+      pp: with pp; [
+        pygobject3
+        setproctitle
+        python-xapp
+        pycairo
+      ]
+    ))
     xdotool
     pam
     cairo
     cinnamon-desktop
-    cinnamon-common
-    libgnomekbd
-    caribou
+    cinnamon
   ];
 
   postPatch = ''
     # cscreensaver hardcodes absolute paths everywhere. Nuke from orbit.
     find . -type f -exec sed -i \
       -e s,/usr/share/locale,/run/current-system/sw/share/locale,g \
-      -e s,/usr/lib/cinnamon-screensaver,$out/lib,g \
-      -e s,/usr/share/cinnamon-screensaver,$out/share,g \
       -e s,/usr/share/iso-flag-png,${iso-flags-png-320x240}/share/iso-flags-png,g \
       {} +
   '';
 
-  preFixup = ''
-    # https://github.com/NixOS/nixpkgs/issues/101881
-    gappsWrapperArgs+=(
-      --prefix XDG_DATA_DIRS : "${caribou}/share"
-    )
+  postFixup = ''
+    # Shared objects can't be wrapped.
+    mv $out/libexec/cinnamon-screensaver/{.libcscreensaver.so-wrapped,libcscreensaver.so}
   '';
 
-  meta = with lib; {
+  meta = {
     homepage = "https://github.com/linuxmint/cinnamon-screensaver";
     description = "Cinnamon screen locker and screensaver program";
-    license = [ licenses.gpl2 licenses.lgpl2 ];
-    platforms = platforms.linux;
-    maintainers = teams.cinnamon.members;
+    license = [
+      lib.licenses.gpl2
+      lib.licenses.lgpl2
+    ];
+    platforms = lib.platforms.linux;
+    teams = [ lib.teams.cinnamon ];
   };
-}
+})

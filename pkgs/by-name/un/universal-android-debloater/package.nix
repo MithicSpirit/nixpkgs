@@ -1,65 +1,104 @@
-{ android-tools
-, clang
-, expat
-, fetchFromGitHub
-, fontconfig
-, freetype
-, lib
-, libglvnd
-, libxkbcommon
-, wayland
-, makeWrapper
-, mold
-, pkg-config
-, rustPlatform
-, xorg
+{
+  android-tools,
+  clang,
+  dbus,
+  fetchFromGitHub,
+  fontconfig,
+  freetype,
+  lib,
+  stdenv,
+  vulkan-loader,
+  libglvnd,
+  libxkbcommon,
+  makeWrapper,
+  nix-update-script,
+  pkg-config,
+  rustPlatform,
+  wayland,
+  writableTmpDirAsHomeHook,
+  libxrandr,
+  libxi,
+  libxcursor,
+  libx11,
 }:
-rustPlatform.buildRustPackage rec {
+
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "universal-android-debloater";
-  version = "1.0.3";
+  version = "1.3.1";
+
+  __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "Universal-Debloater-Alliance";
     repo = "universal-android-debloater-next-generation";
-    rev = "v${version}";
-    hash = "sha256-yiCl6inPFveMO4IA2NwwpEmbRSmrZBeZR+eiKzGj6a0=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-Gymqdult2MUwFMF3qQ4nwRd+aLEGGLLG60NOqR/VI7E=";
   };
 
-  cargoHash = "sha256-HqyOslcr3pwDvpZ8CNbAy2W5jGhWGWoe/rutq0leNaY=";
+  cargoHash = "sha256-sqbUuQV15KrwLg8QrcVxs1ejvRW9x6nYT+Q61tqpgIE=";
+
+  cargoBuildFlags = [ "--package=uad-gui" ];
+  cargoTestFlags = [
+    "--package=uad-gui"
+    "--package=uad-core"
+  ];
+
+  # Application updates are managed by Nix.
+  buildNoDefaultFeatures = true;
+  buildFeatures = [
+    "wgpu"
+    "img"
+  ];
 
   buildInputs = [
-    expat
     fontconfig
     freetype
   ];
 
   nativeBuildInputs = [
     makeWrapper
-    mold
     pkg-config
   ];
 
   nativeCheckInputs = [
     clang
+    writableTmpDirAsHomeHook
   ];
 
-  preCheck = ''
-    export HOME="$(mktemp -d)"
-  '';
-
   postInstall = ''
-    wrapProgram $out/bin/uad-ng \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ fontconfig freetype libglvnd libxkbcommon wayland xorg.libX11 xorg.libXcursor xorg.libXi xorg.libXrandr ]} \
-      --suffix PATH : ${lib.makeBinPath [ android-tools ]}
+    wrapProgram $out/bin/uad-ng --prefix LD_LIBRARY_PATH : ${
+      lib.makeLibraryPath (
+        [
+          dbus
+          fontconfig
+          freetype
+          libglvnd
+          libxkbcommon
+          libx11
+          libxcursor
+          libxi
+          libxrandr
+        ]
+        ++ lib.optionals stdenv.hostPlatform.isLinux [
+          vulkan-loader
+          wayland
+        ]
+      )
+    } --suffix PATH : ${lib.makeBinPath [ android-tools ]}
   '';
 
-  meta = with lib; {
-    description = "Tool to debloat non-rooted Android devices";
-    changelog = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/blob/${src.rev}/CHANGELOG.md";
+  passthru.updateScript = nix-update-script { };
+
+  meta = {
+    changelog = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/releases/tag/v${finalAttrs.version}";
+    description = "Graphical tool to debloat non-rooted Android devices";
     homepage = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation";
-    license = licenses.gpl3Only;
+    license = lib.licenses.gpl3Only;
     mainProgram = "uad-ng";
-    maintainers = with maintainers; [ lavafroth ];
-    platforms = platforms.linux;
+    maintainers = with lib.maintainers; [
+      lavafroth
+      iamanaws
+    ];
+    platforms = with lib.platforms; linux ++ darwin;
   };
-}
+})

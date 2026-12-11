@@ -1,21 +1,22 @@
-{ lib
-, stdenv
-, fetchurl
-, libtool
-, ncurses
-, enableShared ? !stdenv.isDarwin && !stdenv.hostPlatform.isStatic
-, unicodeSupport ? true
-, withLibrary ? true
+{
+  lib,
+  stdenv,
+  fetchurl,
+  libtool,
+  ncurses,
+  enableShared ? !stdenv.hostPlatform.isDarwin && !stdenv.hostPlatform.isStatic,
+  unicodeSupport ? true,
+  withLibrary ? true,
 }:
 
 assert unicodeSupport -> ncurses.unicodeSupport;
 stdenv.mkDerivation (finalAttrs: {
   pname = "dialog";
-  version = "1.3-20231002";
+  version = "1.3-20260721";
 
   src = fetchurl {
     url = "https://invisible-island.net/archives/dialog/dialog-${finalAttrs.version}.tgz";
-    hash = "sha256-MVZAqwcZIl1cvKsTBYXAXweR/PBzBypf6UeZaaorgzs=";
+    hash = "sha256-Yr31kFfU92ChzCIXgn8HiHtKPuv2lMJerNSAPSFxzcY=";
   };
 
   nativeBuildInputs = lib.optionals withLibrary [
@@ -44,7 +45,9 @@ stdenv.mkDerivation (finalAttrs: {
     description = "Display dialog boxes from shell";
     license = lib.licenses.lgpl21Plus;
     mainProgram = "dialog";
-    maintainers = with lib.maintainers; [ AndersonTorres spacefrogg ];
+    maintainers = with lib.maintainers; [
+      spacefrogg
+    ];
     inherit (ncurses.meta) platforms;
   };
 })

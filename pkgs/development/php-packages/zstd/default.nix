@@ -6,18 +6,15 @@
   fetchFromGitHub,
 }:
 
-let
-  version = "0.13.3";
-in
-buildPecl {
-  inherit version;
+buildPecl (finalAttrs: {
   pname = "zstd";
+  version = "0.19.1";
 
   src = fetchFromGitHub {
     owner = "kjdev";
     repo = "php-ext-zstd";
-    rev = version;
-    hash = "sha256-jEuL93ScF0/FlfUvib6uZafOkIe0+VkWV/frpSjTkvY=";
+    tag = finalAttrs.version;
+    hash = "sha256-Sez7Kj8MTLkv3dCMmnzcsrMAxNIOdBtVw/hX1plVafU=";
   };
 
   nativeBuildInputs = [ pkg-config ];
@@ -26,10 +23,10 @@ buildPecl {
 
   configureFlags = [ "--with-libzstd" ];
 
-  meta = with lib; {
+  meta = {
     description = "Zstd Extension for PHP";
-    license = licenses.mit;
+    license = lib.licenses.mit;
     homepage = "https://github.com/kjdev/php-ext-zstd";
-    maintainers = with lib.maintainers; [ shyim ];
+    maintainers = [ ];
   };
-}
+})

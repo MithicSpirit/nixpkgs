@@ -1,49 +1,45 @@
-{ fetchFromGitHub
-, cinnamon-desktop
-, cinnamon-translations
-, colord
-, glib
-, gsettings-desktop-schemas
-, gtk3
-, lcms2
-, libcanberra-gtk3
-, libgnomekbd
-, libnotify
-, libxklavier
-, wrapGAppsHook3
-, pkg-config
-, lib
-, stdenv
-, systemd
-, upower
-, dconf
-, cups
-, polkit
-, librsvg
-, libwacom
-, xorg
-, fontconfig
-, tzdata
-, nss
-, libgudev
-, meson
-, ninja
+{
+  fetchFromGitHub,
+  cinnamon-desktop,
+  cinnamon-translations,
+  colord,
+  glib,
+  gsettings-desktop-schemas,
+  gtk3,
+  lcms2,
+  libcanberra-gtk3,
+  libnotify,
+  wrapGAppsHook3,
+  pkg-config,
+  lib,
+  stdenv,
+  systemdLibs,
+  upower,
+  cups,
+  polkit,
+  librsvg,
+  libwacom,
+  libxi,
+  libxext,
+  libx11,
+  fontconfig,
+  tzdata,
+  nss,
+  libgudev,
+  meson,
+  ninja,
 }:
 
-stdenv.mkDerivation rec {
+stdenv.mkDerivation (finalAttrs: {
   pname = "cinnamon-settings-daemon";
-  version = "6.2.0";
+  version = "6.8.2";
 
   src = fetchFromGitHub {
     owner = "linuxmint";
-    repo = pname;
-    rev = version;
-    hash = "sha256-OAG5Tes+0bi+vKqm77Y7OykTpUkMdRaXIJYLuomIDMo=";
+    repo = "cinnamon-settings-daemon";
+    tag = finalAttrs.version;
+    hash = "sha256-WQDJumJo0sVls5hmMSGNMh3og1uQSXRTAjSFa3uFbN8=";
   };
-
-  patches = [
-    ./csd-backlight-helper-fix.patch
-  ];
 
   buildInputs = [
     cinnamon-desktop
@@ -53,20 +49,16 @@ stdenv.mkDerivation rec {
     gsettings-desktop-schemas
     lcms2
     libcanberra-gtk3
-    libgnomekbd
     libnotify
-    libxklavier
-    systemd
+    systemdLibs
     upower
-    dconf
     cups
     polkit
     librsvg
     libwacom
-    xorg.libXext
-    xorg.libX11
-    xorg.libXi
-    xorg.libXfixes
+    libxext
+    libx11
+    libxi
     fontconfig
     nss
     libgudev
@@ -79,7 +71,10 @@ stdenv.mkDerivation rec {
     pkg-config
   ];
 
-  outputs = [ "out" "dev" ];
+  outputs = [
+    "out"
+    "dev"
+  ];
 
   postPatch = ''
     sed "s|/usr/share/zoneinfo|${tzdata}/share/zoneinfo|g" -i plugins/datetime/system-timezone.h
@@ -90,17 +85,11 @@ stdenv.mkDerivation rec {
     ln -s ${cinnamon-translations}/share/locale $out/share/locale
   '';
 
-  # So the polkit policy can reference /run/current-system/sw/bin/cinnamon-settings-daemon/csd-backlight-helper
-  postFixup = ''
-    mkdir -p $out/bin/cinnamon-settings-daemon
-    ln -s $out/libexec/csd-backlight-helper $out/bin/cinnamon-settings-daemon/csd-backlight-helper
-  '';
-
-  meta = with lib; {
+  meta = {
     homepage = "https://github.com/linuxmint/cinnamon-settings-daemon";
     description = "Settings daemon for the Cinnamon desktop";
-    license = licenses.gpl2;
-    platforms = platforms.linux;
-    maintainers = teams.cinnamon.members;
+    license = lib.licenses.gpl2;
+    platforms = lib.platforms.linux;
+    teams = [ lib.teams.cinnamon ];
   };
-}
+})

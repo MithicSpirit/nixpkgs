@@ -1,47 +1,42 @@
 {
   lib,
   aiohttp,
-  async-timeout,
   bitstring,
   buildPythonPackage,
-  fetchFromGitHub,
+  fetchFromCodeberg,
   poetry-core,
-  pyserial-asyncio,
-  pythonOlder,
+  serialx,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "pysml";
-  version = "0.1.2";
-  format = "pyproject";
+  version = "0.1.10";
+  pyproject = true;
 
-  disabled = pythonOlder "3.7";
-
-  src = fetchFromGitHub {
-    owner = "mtdcr";
-    repo = pname;
-    rev = "refs/tags/${version}";
-    hash = "sha256-TLIpc0bVx1As2oLyYD+BBMalwJiKdvBCcrd1tUNyh6Y=";
+  src = fetchFromCodeberg {
+    owner = "obi";
+    repo = "pysml";
+    tag = finalAttrs.version;
+    hash = "sha256-dg2y+zWmp/O0aCW8AHaM5iHa42Zrk4Vrl1o2mrY3pMo=";
   };
 
-  nativeBuildInputs = [ poetry-core ];
+  build-system = [ poetry-core ];
 
-  propagatedBuildInputs = [
+  dependencies = [
     aiohttp
-    async-timeout
     bitstring
-    pyserial-asyncio
+    serialx
   ];
 
-  # Project has no tests
+  # Module has no tests
   doCheck = false;
 
   pythonImportsCheck = [ "sml" ];
 
-  meta = with lib; {
+  meta = {
     description = "Python library for EDL21 smart meters using Smart Message Language (SML)";
-    homepage = "https://github.com/mtdcr/pysml";
-    license = with licenses; [ mit ];
-    maintainers = with maintainers; [ fab ];
+    homepage = "https://codeberg.org/obi/pysml";
+    license = lib.licenses.mit;
+    maintainers = with lib.maintainers; [ fab ];
   };
-}
+})

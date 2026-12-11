@@ -2,41 +2,36 @@
   lib,
   buildPythonPackage,
   fetchPypi,
-  flit,
+  flit-core,
   pytestCheckHook,
-  pythonOlder,
 }:
 
 buildPythonPackage rec {
   pname = "pyphen";
-  version = "0.16.0";
-  format = "pyproject";
-
-  disabled = pythonOlder "3.8";
+  version = "0.19.0";
+  pyproject = true;
 
   src = fetchPypi {
     inherit pname version;
-    hash = "sha256-LABrPd8HLJVxq5dgbZqzwmqS6s7UwNWf0dJpiPMI9BM=";
+    hash = "sha256-ayCk9utnb56ta3bMqIOhWPZ92ZsWew0Fr//MgIWwPVU=";
   };
 
-  nativeBuildInputs = [ flit ];
-
-  preCheck = ''
-    sed -i '/addopts/d' pyproject.toml
-  '';
+  build-system = [ flit-core ];
 
   nativeCheckInputs = [ pytestCheckHook ];
 
   pythonImportsCheck = [ "pyphen" ];
 
-  meta = with lib; {
+  meta = {
     description = "Module to hyphenate text";
     homepage = "https://github.com/Kozea/Pyphen";
     changelog = "https://github.com/Kozea/Pyphen/releases/tag/${version}";
-    license = with licenses; [
-      gpl2
-      lgpl21
-      mpl20
-    ];
+    license =
+      with lib.licenses;
+      OR [
+        gpl2Plus
+        lgpl21Plus
+        mpl11
+      ];
   };
 }

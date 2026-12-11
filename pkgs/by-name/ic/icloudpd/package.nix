@@ -1,62 +1,53 @@
-{ lib
-, python3Packages
-, fetchFromGitHub
-, nix-update-script
-, testers
-, icloudpd
+{
+  lib,
+  python314Packages,
+  fetchFromGitHub,
+  nix-update-script,
+  testers,
+  icloudpd,
 }:
 
-python3Packages.buildPythonApplication rec {
+python314Packages.buildPythonApplication (finalAttrs: {
   pname = "icloudpd";
-  version = "1.19.1";
+  version = "1.35.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "icloud-photos-downloader";
     repo = "icloud_photos_downloader";
-    rev = "v${version}";
-    hash = "sha256-0DbYbBs/8irj/55+WHyNj+iLWh7KqxReVWfmsWz43Xo=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-rhX+8RdiwhnwSUEwXBOiABDv67t44PAIcYhlTVLd8Mw=";
   };
 
   pythonRelaxDeps = true;
 
-  propagatedBuildInputs = with python3Packages; [
-    wheel
-    setuptools
-    requests
-    schema
-    click
-    python-dateutil
-    tqdm
-    piexif
-    urllib3
-    six
-    tzlocal
-    pytz
+  dependencies = with python314Packages; [
     certifi
+    flask
     keyring
     keyrings-alt
+    piexif
+    pytz
+    requests
+    schema
+    srp
+    tqdm
     typing-extensions
+    tzlocal
+    urllib3
+    waitress
+    tzdata
+    fido2
   ];
 
-  nativeCheckInputs = with python3Packages; [
-    pytestCheckHook
-    mock
+  build-system = with python314Packages; [ setuptools ];
+
+  nativeCheckInputs = with python314Packages; [
     freezegun
-    vcrpy
+    mock
     pytest-timeout
-  ];
-
-  disabledTests = [
-    # touches network
-    "test_autodelete_photos"
-    "test_download_autodelete_photos"
-    "test_retry_delete_after_download_session_error"
-    "test_retry_fail_delete_after_download_session_error"
-    "test_retry_delete_after_download_internal_error"
-    "test_autodelete_photos_dry_run"
-    "test_retry_fail_delete_after_download_internal_error"
-    "test_autodelete_invalid_creation_date"
+    pytestCheckHook
+    vcrpy
   ];
 
   passthru = {
@@ -66,15 +57,20 @@ python3Packages.buildPythonApplication rec {
 
   preBuild = ''
     substituteInPlace pyproject.toml \
-      --replace "setuptools==69.0.2" "setuptools" \
-      --replace "wheel==0.42.0" "wheel"
+      --replace-fail "setuptools==84.2.1" "setuptools" \
+      --replace-fail "wheel==0.48.0" "wheel"
+
+    substituteInPlace src/foundation/__init__.py \
+      --replace-fail "0.0.1" "${finalAttrs.version}"
   '';
 
-  meta = with lib; {
+  meta = {
     homepage = "https://github.com/icloud-photos-downloader/icloud_photos_downloader";
     description = "iCloud Photos Downloader";
-    license = licenses.mit;
+    license = lib.licenses.mit;
     mainProgram = "icloudpd";
-    maintainers = with maintainers; [ anpin jnsgruk ];
+    maintainers = with lib.maintainers; [
+      anpin
+    ];
   };
-}
+})

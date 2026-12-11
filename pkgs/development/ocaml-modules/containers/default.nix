@@ -1,28 +1,43 @@
-{ lib, fetchFromGitHub, buildDunePackage, ocaml
-, dune-configurator
-, either, seq
-, gen, iter, qcheck-core, uutf, yojson
+{
+  lib,
+  fetchFromGitHub,
+  buildDunePackage,
+  dune-configurator,
+  either,
+  seq,
+  gen,
+  iter,
+  qcheck-core,
+  uutf,
+  yojson,
 }:
 
-buildDunePackage rec {
-  version = "3.13.1";
+buildDunePackage (finalAttrs: {
+  version = "3.18";
   pname = "containers";
-
-  minimalOCamlVersion = "4.08";
 
   src = fetchFromGitHub {
     owner = "c-cube";
     repo = "ocaml-containers";
-    rev = "v${version}";
-    hash = "sha256-jkXh/dBRotWXvA77M/+tm39qsCiBsH/HSs+Y9D9QCek=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-1h5Q0PPccd/3wMfV21OdMtcM6LNqEvQHMjEKLBlZsAA=";
   };
 
   buildInputs = [ dune-configurator ];
-  propagatedBuildInputs = [ either seq ];
+  propagatedBuildInputs = [
+    either
+    seq
+  ];
 
-  checkInputs = [ gen iter qcheck-core uutf yojson ];
+  checkInputs = [
+    gen
+    iter
+    qcheck-core
+    uutf
+    yojson
+  ];
 
-  doCheck = lib.versionAtLeast ocaml.version "4.08";
+  doCheck = true;
 
   meta = {
     homepage = "https://github.com/c-cube/ocaml-containers";
@@ -39,4 +54,4 @@ buildDunePackage rec {
     '';
     license = lib.licenses.bsd2;
   };
-}
+})

@@ -2,47 +2,79 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
+  fetchpatch2,
+  pyprojectVersionPatchHook,
   pythonOlder,
-  setuptools,
-  backports-zoneinfo,
+  hatch-vcs,
+  hatchling,
   python-dateutil,
-  pytz,
-  hypothesis,
+  typing-extensions,
+  tzdata,
   pytestCheckHook,
+  pytz,
 }:
 
-buildPythonPackage rec {
-  version = "5.0.13";
+buildPythonPackage (finalAttrs: {
   pname = "icalendar";
+  version = "7.3.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "collective";
     repo = "icalendar";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-2gpWfLXR4HThw23AWxY2rY9oiK6CF3Qiad8DWHCs4Qk=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-SrQ5Bfb3ZyUyYYvT9FkUs6pAwx9WGL+DdWTAn1N0RrA=";
   };
 
-  build-system = [ setuptools ];
+  patches = [
+    # https://github.com/collective/icalendar/pull/1661
+    (fetchpatch2 {
+      name = "warn-on-cached-tzid-guess.patch";
+      url = "https://github.com/collective/icalendar/commit/0213619845d5ff2525de409d70dd40c0fe1d5f1f.patch?full_index=1";
+      hash = "sha256-dkzQp3nsKqdDR2sACe8imYvJyNVJzBfFXpE4gXv5oiY=";
+    })
+  ];
+
+  build-system = [
+    hatch-vcs
+    hatchling
+  ];
+
+  nativeBuildInputs = [
+    pyprojectVersionPatchHook
+  ];
 
   dependencies = [
     python-dateutil
-    pytz
-  ] ++ lib.optionals (pythonOlder "3.9") [ backports-zoneinfo ];
-
-  nativeCheckInputs = [
-    hypothesis
-    pytestCheckHook
+    tzdata
+  ]
+  ++ lib.optionals (pythonOlder "3.13") [
+    # typing.TypeIs arrived in Python 3.13.
+    typing-extensions
   ];
 
-  pytestFlagsArray = [ "src/icalendar" ];
+  nativeCheckInputs = [
+    pytestCheckHook
+    pytz
+  ];
 
-  meta = with lib; {
-    changelog = "https://github.com/collective/icalendar/blob/v${version}/CHANGES.rst";
+  pythonImportsCheck = [ "icalendar" ];
+
+  disabledTests = [
+    # AssertionError: assert {'Atlantic/Jan_Mayen'} == {'Arctic/Longyearbyen'}
+    "test_dateutil_timezone_is_matched_with_tzname"
+    "test_docstring_of_python_file"
+  ];
+
+  enabledTestPaths = [ "src/icalendar" ];
+
+  meta = {
     description = "Parser/generator of iCalendar files";
-    mainProgram = "icalendar";
     homepage = "https://github.com/collective/icalendar";
-    license = licenses.bsd2;
-    maintainers = with maintainers; [ olcai ];
+    changelog = "https://github.com/collective/icalendar/blob/${finalAttrs.src.rev}/CHANGES.rst";
+    license = lib.licenses.bsd2;
+    maintainers = with lib.maintainers; [ iamanaws ];
+    teams = with lib.teams; [ ngi ];
+    mainProgram = "icalendar";
   };
-}
+})

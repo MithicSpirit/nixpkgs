@@ -1,28 +1,38 @@
-{ lib
-, stdenv
-, cairo
-, cmake
-, fetchzip
-, freetype
-, libffi
-, libgit2
-, libpng
-, libuuid
-, makeBinaryWrapper
-, openssl
-, pixman
-, SDL2
+{
+  lib,
+  stdenv,
+  cairo,
+  cmake,
+  fetchzip,
+  freetype,
+  git,
+  libffi,
+  libgit2,
+  libpng,
+  libuuid,
+  makeBinaryWrapper,
+  openssl,
+  pixman,
+  SDL2,
+  common-updater-scripts,
+  versionCheckHook,
+  writeShellScript,
 }:
+
+let
+  # Short commit of the release tag, upstream puts it in the source file name.
+  commit = "b3d41c1";
+in
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "pharo";
-  version = "10.0.9-de76067";
+  version = "10.3.13";
 
   src = fetchzip {
     # It is necessary to download from there instead of from the repository because that archive
     # also contains artifacts necessary for the bootstrapping.
-    url = "https://files.pharo.org/vm/pharo-spur64-headless/Linux-x86_64/source/PharoVM-${finalAttrs.version}-Linux-x86_64-c-src.zip";
-    hash = "sha256-INeQGYCxBu7DvFmlDRXO0K2nhxcd9K9Xwp55iNdlvhk=";
+    url = "https://files.pharo.org/vm/pharo-spur64-headless/Linux-x86_64/source/PharoVM-v${finalAttrs.version}+0.${commit}-Linux-x86_64-c-src.zip";
+    hash = "sha256-maScANPHH84hfQCFesKaYAQsjmmy5WxA0zuZ38o+wWs=";
   };
 
   strictDeps = true;
@@ -54,6 +64,9 @@ stdenv.mkDerivation (finalAttrs: {
     "-DBUILD_BUNDLE=OFF"
   ];
 
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
+
   installPhase = ''
     runHook preInstall
 
@@ -66,21 +79,35 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postInstall
   '';
 
-  preFixup = let
-    libPath = lib.makeLibraryPath (finalAttrs.buildInputs ++ [
-      stdenv.cc.cc.lib
-      "$out"
-    ]);
-  in ''
-    patchelf --allowed-rpath-prefixes "$NIX_STORE" --shrink-rpath "$out/bin/pharo"
-    ln -s "${libgit2}/lib/libgit2.so" $out/lib/libgit2.so.1.1
-    wrapProgram "$out/bin/pharo" --argv0 $out/bin/pharo --prefix LD_LIBRARY_PATH ":" "${libPath}"
+  preFixup =
+    let
+      libPath = lib.makeLibraryPath (
+        finalAttrs.buildInputs
+        ++ [
+          stdenv.cc.cc
+          "$out"
+        ]
+      );
+    in
+    ''
+      patchelf --allowed-rpath-prefixes "$NIX_STORE" --shrink-rpath "$out/bin/pharo"
+      ln -s "${libgit2}/lib/libgit2.so" $out/lib/libgit2.so.1.1
+      wrapProgram "$out/bin/pharo" --argv0 $out/bin/pharo --prefix LD_LIBRARY_PATH ":" "${libPath}"
+    '';
+
+  passthru.updateScript = writeShellScript "update-pharo" ''
+    set -euo pipefail
+    file=pkgs/by-name/ph/pharo/package.nix
+    read -r sha ref < <(${lib.getExe git} ls-remote --tags --refs https://github.com/pharo-project/pharo-vm 'v10.3.*' | sort -V -k2 | tail -n 1)
+    version=''${ref##*/v}
+    sed -i "s/commit = \".*\";/commit = \"''${sha:0:7}\";/" "$file"
+    ${lib.getExe' common-updater-scripts "update-source-version"} pharo "$version" --ignore-same-version
   '';
 
   meta = {
     description = "Clean and innovative Smalltalk-inspired environment";
     homepage = "https://pharo.org";
-    changelog = "https://github.com/pharo-project/pharo/releases/";
+    changelog = "https://github.com/pharo-project/pharo-vm/releases/tag/v${finalAttrs.version}";
     license = lib.licenses.mit;
     longDescription = ''
       Pharo's goal is to deliver a clean, innovative, free open-source
@@ -88,8 +115,8 @@ stdenv.mkDerivation (finalAttrs: {
       system, excellent dev tools, and maintained releases, Pharo is an
       attractive platform to build and deploy mission critical applications.
     '';
-    maintainers = with lib.maintainers; [ ehmry ];
     mainProgram = "pharo";
     platforms = lib.platforms.linux;
+    maintainers = with lib.maintainers; [ samirbgno ];
   };
 })

@@ -1,20 +1,21 @@
-{ buildGoModule
-, fetchFromGitHub
-, lib
+{
+  buildGoModule,
+  fetchFromGitHub,
+  lib,
 }:
 
-buildGoModule rec {
+buildGoModule (finalAttrs: {
   pname = "nova-password";
-  version = "0.5.7";
+  version = "0.5.12";
 
   src = fetchFromGitHub {
     owner = "sapcc";
     repo = "nova-password";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-tjjP+LmYaqpzmTk3tgFqZlG1KEeAkfI7RxzSm97jWVU=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-imVRFs5ldo5Dkmq//BKz5W3stwLfeTmasWxx8B/SoO8=";
   };
 
-  vendorHash = "sha256-MwemuOaXGl0eF+lVtMCgbBeJGILmaeEHcbu+xp8Lm70=";
+  vendorHash = "sha256-slxpYkCnCEas8PicfOkFE/mO2DdlOzLlV82G1Wi0Kyw=";
 
   meta = {
     description = "Decrypt the admin password generated for the VM in OpenStack";
@@ -24,4 +25,4 @@ buildGoModule rec {
     maintainers = with lib.maintainers; [ vinetos ];
     platforms = lib.platforms.all;
   };
-}
+})

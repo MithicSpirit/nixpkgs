@@ -1,199 +1,336 @@
-{ config
-, uthash
-, lib
-, stdenv
-, nv-codec-headers-12
-, fetchFromGitHub
-, fetchpatch
-, addDriverRunpath
-, cmake
-, fdk_aac
-, ffmpeg
-, jansson
-, libjack2
-, libxkbcommon
-, libpthreadstubs
-, libXdmcp
-, qtbase
-, qtsvg
-, speex
-, libv4l
-, x264
-, curl
-, wayland
-, xorg
-, pkg-config
-, libvlc
-, libGL
-, mbedtls
-, wrapGAppsHook3
-, scriptingSupport ? true
-, luajit
-, swig4
-, python3
-, alsaSupport ? stdenv.isLinux
-, alsa-lib
-, pulseaudioSupport ? config.pulseaudio or stdenv.isLinux
-, libpulseaudio
-, libcef
-, pciutils
-, pipewireSupport ? stdenv.isLinux
-, withFdk ? true
-, pipewire
-, libdrm
-, librist
-, libva
-, srt
-, qtwayland
-, wrapQtAppsHook
-, nlohmann_json
-, websocketpp
-, asio
-, decklinkSupport ? false
-, blackmagic-desktop-video
-, libdatachannel
-, libvpl
-, qrcodegencpp
-, nix-update-script
+{
+  config,
+  uthash,
+  lib,
+  stdenv,
+  runCommand,
+  ninja,
+  nv-codec-headers-12,
+  fetchFromGitHub,
+  fetchurl,
+  addDriverRunpath,
+  autoAddDriverRunpath,
+  cudaSupport ? config.cudaSupport,
+  cmake,
+  fdk_aac,
+  ffmpeg,
+  jansson,
+  libjack2,
+  libxkbcommon,
+  libpthread-stubs,
+  libxdmcp,
+  qt6,
+  speex,
+  libv4l,
+  x264,
+  curl,
+  wayland,
+  libx11,
+  pkg-config,
+  libvlc,
+  libGL,
+  mbedtls,
+  wrapGAppsHook3,
+  scriptingSupport ? true,
+  luajit,
+  swig,
+  python3,
+  alsaSupport ? stdenv.hostPlatform.isLinux,
+  alsa-lib,
+  pulseaudioSupport ? stdenv.hostPlatform.isLinux,
+  libpulseaudio,
+  browserSupport ? true,
+  cef-binary,
+  pciutils,
+  pipewireSupport ? stdenv.hostPlatform.isLinux,
+  withFdk ? true,
+  pipewire,
+  libdrm,
+  librist,
+  cjson,
+  libva,
+  srt,
+  nlohmann_json,
+  websocketpp,
+  asio,
+  decklinkSupport ? false,
+  blackmagic-desktop-video,
+  libdatachannel,
+  libvpl,
+  qrcodegencpp,
+  simde,
+  kdePackages,
+  apple-sdk_26,
+  darwinMinVersionHook,
+  swift,
+  rnnoise,
+  freetype,
+  libiconv,
+  lndir,
+  makeBinaryWrapper,
+  darwin,
 }:
 
 let
   inherit (lib) optional optionals;
-in
+  inherit (stdenv.hostPlatform) isDarwin isLinux;
 
+  # The CEF builds that OBS's CMakePresets.json pins, which update.sh follows.
+  cefInfo = lib.importJSON ./cef.json;
+  cefSystem =
+    cefInfo.systems.${stdenv.hostPlatform.system}
+      or (throw "Unsupported system ${stdenv.hostPlatform.system}");
+  cefSrc = fetchurl {
+    url = "https://cdn-fastly.obsproject.com/downloads/cef_binary_${cefInfo.version}_${cefSystem.name}_v${toString cefSystem.revision}.tar.xz";
+    inherit (cefSystem) hash;
+  };
+
+  cef =
+    if isDarwin then
+      # Its files are at the top of the archive, with the AppleDouble files (._*)
+      # of macOS's tar, which would break the framework's sealed resources.
+      runCommand "obs-studio-cef-${cefInfo.version}" { passthru.buildType = "Release"; } ''
+        mkdir $out
+        tar -xf ${cefSrc} -C $out --exclude='._*'
+      ''
+    else
+      cef-binary.overrideAttrs {
+        inherit (cefInfo) version;
+        src = cefSrc;
+      };
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "obs-studio";
-  version = "30.2.3";
+  version = "33.0.3";
 
   src = fetchFromGitHub {
     owner = "obsproject";
     repo = "obs-studio";
-    rev = finalAttrs.version;
-    hash = "sha256-4bAzW62xX9apKOAJyn3iys1bFdHj4re2reMZtlGsn5s=";
+    tag = finalAttrs.version;
+    hash = "sha256-171bpL3Mn/3RFqu1ATE+3u8xoVHqhCPQYM9HdqWv5OY=";
     fetchSubmodules = true;
   };
 
-  patches = [
-    # Lets obs-browser build against CEF 90.1.0+
-    ./Enable-file-access-and-universal-access-for-file-URL.patch
-    ./fix-nix-plugin-path.patch
+  separateDebugInfo = isLinux;
 
-    # Fix libobs.pc for plugins on non-x86 systems
-    (fetchpatch {
-      name = "fix-arm64-cmake.patch";
-      url = "https://git.alpinelinux.org/aports/plain/community/obs-studio/broken-config.patch?id=a92887564dcc65e07b6be8a6224fda730259ae2b";
-      hash = "sha256-yRSw4VWDwMwysDB3Hw/tsmTjEQUhipvrVRQcZkbtuoI=";
-      includes = [ "*/CompilerConfig.cmake" ];
-    })
-  ];
+  # Build with Ninja instead of Xcode: without its Xcode, SDK and buildspec
+  # checks, and with what Xcode would set up (ARC, modules, Swift's bridging
+  # header, the bundle's rpaths and install names, GNU extensions for the SDK's
+  # modules).
+  patches = optional isDarwin ./darwin-ninja.patch;
 
   nativeBuildInputs = [
-    addDriverRunpath
     cmake
+    ninja
     pkg-config
-    wrapGAppsHook3
-    wrapQtAppsHook
+    qt6.wrapQtAppsHook
   ]
-  ++ optional scriptingSupport swig4;
+  ++ optionals isLinux [
+    addDriverRunpath
+    wrapGAppsHook3
+    kdePackages.extra-cmake-modules
+  ]
+  ++ optionals isDarwin [
+    swift
+    lndir
+    makeBinaryWrapper
+    darwin.autoSignDarwinBinariesHook
+  ]
+  ++ optional scriptingSupport swig
+  ++ optional cudaSupport autoAddDriverRunpath;
 
   buildInputs = [
     curl
     ffmpeg
     jansson
-    libcef
-    libjack2
-    libv4l
-    libxkbcommon
-    libpthreadstubs
-    libXdmcp
-    qtbase
-    qtsvg
+    qt6.qtbase
+    qt6.qtsvg
     speex
-    wayland
     x264
-    libvlc
     mbedtls
-    pciutils
     librist
-    libva
+    cjson
     srt
-    qtwayland
     nlohmann_json
     websocketpp
     asio
     libdatachannel
-    libvpl
     qrcodegencpp
     uthash
+  ]
+  ++ optionals isLinux [
+    libjack2
+    libv4l
+    libxkbcommon
+    libpthread-stubs
+    libxdmcp
+    wayland
+    libvlc
+    pciutils
+    libva
+    qt6.qtwayland
+    libvpl
     nv-codec-headers-12
   ]
-  ++ optionals scriptingSupport [ luajit python3 ]
+  ++ optionals isDarwin [
+    # OBS wants at least the macOS 26.5 SDK, and runs on macOS 13 and later.
+    apple-sdk_26
+    (darwinMinVersionHook "13.0")
+    rnnoise
+    freetype
+    libiconv
+  ]
+  ++ optionals scriptingSupport ([ luajit ] ++ optional isLinux python3)
   ++ optional alsaSupport alsa-lib
   ++ optional pulseaudioSupport libpulseaudio
-  ++ optionals pipewireSupport [ pipewire libdrm ]
+  ++ optionals pipewireSupport [
+    pipewire
+    libdrm
+  ]
+  ++ optional browserSupport cef
   ++ optional withFdk fdk_aac;
 
-  # Copied from the obs-linuxbrowser
-  postUnpack = ''
-    mkdir -p cef/Release cef/Resources cef/libcef_dll_wrapper/
-    for i in ${libcef}/share/cef/*; do
-      ln -s $i cef/Release/
-      ln -s $i cef/Resources/
-    done
-    ln -s ${libcef}/lib/libcef.so cef/Release/
-    ln -s ${libcef}/lib/libcef_dll_wrapper.a cef/libcef_dll_wrapper/
-    ln -s ${libcef}/include cef/
+  propagatedBuildInputs = [ simde ];
+
+  postPatch = ''
+    cp ${./CMakeUserPresets.json} ./CMakeUserPresets.json
+  '';
+
+  # clang and swiftc cache the SDK's modules (mac-avcapture's @import) in the
+  # user's cache directory, which a sandbox withholds, and then under $HOME.
+  preConfigure = lib.optionalString isDarwin ''
+    export HOME=$(mktemp -d)
   '';
 
   cmakeFlags = [
-    "-DOBS_VERSION_OVERRIDE=${finalAttrs.version}"
+    "--preset"
+    "nixpkgs-${if isDarwin then "darwin" else "linux"}"
+    (lib.cmakeFeature "OBS_VERSION_OVERRIDE" finalAttrs.version)
+    # Module search paths are built from it relative to the executable
+    (lib.cmakeFeature "CMAKE_INSTALL_LIBDIR" "lib")
     "-Wno-dev" # kill dev warnings that are useless for packaging
-    # Add support for browser source
-    "-DBUILD_BROWSER=ON"
-    "-DCEF_ROOT_DIR=../../cef"
-    "-DENABLE_JACK=ON"
-    (lib.cmakeBool "ENABLE_QSV11" stdenv.hostPlatform.isx86_64)
+    (lib.cmakeBool "ENABLE_JACK" isLinux)
+    (lib.cmakeBool "ENABLE_WEBRTC" true)
+    (lib.cmakeBool "ENABLE_QSV11" (isLinux && stdenv.hostPlatform.isx86_64))
     (lib.cmakeBool "ENABLE_LIBFDK" withFdk)
+    (lib.cmakeBool "ENABLE_SCRIPTING" scriptingSupport)
     (lib.cmakeBool "ENABLE_ALSA" alsaSupport)
     (lib.cmakeBool "ENABLE_PULSEAUDIO" pulseaudioSupport)
     (lib.cmakeBool "ENABLE_PIPEWIRE" pipewireSupport)
     (lib.cmakeBool "ENABLE_AJA" false) # TODO: fix linking against libajantv2
-  ];
+    (lib.cmakeBool "ENABLE_BROWSER" browserSupport)
+  ]
+  ++ optionals isDarwin [
+    (lib.cmakeFeature "CMAKE_OSX_ARCHITECTURES" stdenv.hostPlatform.darwinArch)
+    (lib.cmakeFeature "CMAKE_Swift_COMPILER" (lib.getExe' swift "swiftc"))
+    # Not swift's clang, first in PATH, which fails on the SDK's modules.
+    (lib.cmakeFeature "CMAKE_C_COMPILER" "${stdenv.cc}/bin/clang")
+    (lib.cmakeFeature "CMAKE_CXX_COMPILER" "${stdenv.cc}/bin/clang++")
+    (lib.cmakeFeature "CMAKE_OBJC_COMPILER" "${stdenv.cc}/bin/clang")
+    (lib.cmakeFeature "CMAKE_OBJCXX_COMPILER" "${stdenv.cc}/bin/clang++")
+    (lib.cmakeBool "CMAKE_CXX_SCAN_FOR_MODULES" false)
+    (lib.cmakeBool "CMAKE_COMPILE_WARNING_AS_ERROR" false)
+    # For prebuilt plugins, which link Qt through the rpath.
+    (lib.cmakeFeature "CMAKE_INSTALL_RPATH" "${qt6.qtbase}/lib;${qt6.qtsvg}/lib")
+    (lib.cmakeFeature "SPARKLE_APPCAST_URL" "")
+    (lib.cmakeFeature "SPARKLE_PUBLIC_KEY" "")
+    (lib.cmakeBool "ENABLE_VIRTUALCAM" false)
+    (lib.cmakeBool "ENABLE_SYPHON" false)
+    (lib.cmakeBool "ENABLE_VLC" false)
+    (lib.cmakeBool "ENABLE_SCRIPTING_PYTHON" false)
+  ]
+  ++ lib.optional browserSupport (lib.cmakeFeature "CEF_ROOT_DIR" "${cef}");
 
-  env.NIX_CFLAGS_COMPILE = toString [
-    "-Wno-error=sign-compare" # https://github.com/obsproject/obs-studio/issues/10200
-  ];
+  env.NIX_CFLAGS_COMPILE = toString (
+    [
+      "-Wno-error=deprecated-declarations"
+      "-Wno-error=sign-compare" # https://github.com/obsproject/obs-studio/issues/10200
+    ]
+    ++ optional isLinux "-Wno-error=stringop-overflow="
+  );
 
+  # What Xcode would embed in the bundle: OBS's frameworks, libraries and
+  # plugins, Lua's module, CEF and its helpers, and Qt's plugins, where the
+  # bundle's qt.conf has Qt look for them.
+  postInstall = lib.optionalString isDarwin (
+    ''
+      contents=$out/Applications/OBS.app/Contents
+      mkdir -p $out/Applications
+      mv $out/OBS.app $out/Applications/
+      mkdir -p $contents/Frameworks $contents/PlugIns
+
+      cp -R libobs/libobs.framework frontend/api/obs-frontend-api.dylib \
+        libobs-opengl/libobs-opengl.dylib libobs-metal/libobs-metal.dylib $contents/Frameworks/
+      find . -path ./frontend/OBS.app -prune -o -name '*.plugin' -prune -exec cp -R {} $contents/PlugIns/ \;
+      lndir -silent ${qt6.qtbase}/${qt6.qtbase.qtPluginPrefix} $contents/PlugIns
+      lndir -silent ${qt6.qtsvg}/${qt6.qtbase.qtPluginPrefix} $contents/PlugIns
+    ''
+    + lib.optionalString scriptingSupport ''
+      cp shared/obs-scripting/obs-scripting.dylib $contents/Frameworks/
+      cp shared/obs-scripting/obslua/obslua.so $contents/PlugIns/
+    ''
+    + lib.optionalString browserSupport ''
+      ln -s "${cef}/${cef.buildType}/Chromium Embedded Framework.framework" $contents/Frameworks/
+      cp -R plugins/obs-browser/OBS\ Helper*.app $contents/Frameworks/
+    ''
+    + ''
+      cp ../cmake/macos/resources/AppIcon.icns $contents/Resources/
+      substitute ${./Info.plist} $contents/Info.plist --subst-var-by version ${finalAttrs.version}
+      makeBinaryWrapper $contents/MacOS/OBS $out/bin/obs
+
+      # libobs and obs-frontend-api to build plugins with
+      cmake --install . --component Development --prefix $out
+    ''
+  );
+
+  dontWrapQtApps = isDarwin;
   dontWrapGApps = true;
-  preFixup = let
-    wrapperLibraries = [
-      xorg.libX11
-      libvlc
-      libGL
-    ] ++ optionals decklinkSupport [
-      blackmagic-desktop-video
-    ];
-  in ''
-    # Remove libcef before patchelf, otherwise it will fail
-    rm $out/lib/obs-plugins/libcef.so
+  preFixup = lib.optionalString isLinux (
+    let
+      wrapperLibraries = [
+        libx11
+        libvlc
+        libGL
+      ]
+      ++ optionals decklinkSupport [ blackmagic-desktop-video ];
+    in
+    ''
+      qtWrapperArgs+=(
+        --prefix LD_LIBRARY_PATH : "$out/lib:${lib.makeLibraryPath wrapperLibraries}"
+        ''${gappsWrapperArgs[@]}
+      )
+    ''
+    + lib.optionalString browserSupport ''
+      # Remove cef components before patchelf, otherwise it will fail
+      rm $out/lib/obs-modules/core/libcef.so
+      rm $out/lib/obs-modules/core/libEGL.so
+      rm $out/lib/obs-modules/core/libGLESv2.so
+      rm $out/lib/obs-modules/core/libvk_swiftshader.so
+      rm $out/lib/obs-modules/core/libvulkan.so.1
+      rm $out/lib/obs-modules/core/chrome-sandbox
+    ''
+  );
 
-    qtWrapperArgs+=(
-      --prefix LD_LIBRARY_PATH : "$out/lib:${lib.makeLibraryPath wrapperLibraries}"
-      ''${gappsWrapperArgs[@]}
-    )
-  '';
+  postFixup = lib.optionalString isLinux (
+    lib.concatStrings [
+      ''
+        addDriverRunpath $out/lib/lib*.so
+        addDriverRunpath $out/lib/obs-modules/core/*.so
+      ''
 
-  postFixup = lib.optionalString stdenv.isLinux ''
-    addDriverRunpath $out/lib/lib*.so
-    addDriverRunpath $out/lib/obs-plugins/*.so
+      (lib.optionalString browserSupport ''
+        # Link cef components again after patchelfing other libs
+        ln -sf ${cef}/${cef.buildType}/* $out/lib/obs-modules/core/
+      '')
+    ]
+  );
 
-    # Link libcef again after patchelfing other libs
-    ln -s ${libcef}/lib/* $out/lib/obs-plugins/
-  '';
+  passthru = {
+    inherit cef;
+    updateScript = ./update.sh;
+  };
 
-  passthru.updateScript = nix-update-script { };
-
-  meta = with lib; {
+  meta = {
     description = "Free and open source software for video recording and live streaming";
     longDescription = ''
       This project is a rewrite of what was formerly known as "Open Broadcaster
@@ -201,9 +338,20 @@ stdenv.mkDerivation (finalAttrs: {
       video content, efficiently
     '';
     homepage = "https://obsproject.com";
-    maintainers = with maintainers; [ eclairevoyant jb55 materus fpletz ];
-    license = with licenses; [ gpl2Plus ] ++ optional withFdk fraunhofer-fdk;
-    platforms = [ "x86_64-linux" "i686-linux" "aarch64-linux" ];
+    changelog = "https://github.com/obsproject/obs-studio/releases/tag/${finalAttrs.version}";
+    maintainers = with lib.maintainers; [
+      jb55
+      materus
+      fpletz
+      moeleak
+    ];
+    license = with lib.licenses; [ gpl2Plus ] ++ optional withFdk fraunhofer-fdk;
+    platforms = [
+      "x86_64-linux"
+      "i686-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+    ];
     mainProgram = "obs";
   };
 })

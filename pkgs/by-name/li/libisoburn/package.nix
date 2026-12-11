@@ -1,30 +1,37 @@
-{ lib
-, acl
-, attr
-, autoreconfHook
-, bzip2
-, fetchFromGitea
-, libburn
-, libcdio
-, libiconv
-, libisofs
-, pkg-config
-, readline
-, stdenv
-, zlib
+{
+  lib,
+  acl,
+  autoreconfHook,
+  fetchFromGitea,
+  libburn,
+  libiconv,
+  libisofs,
+  pkg-config,
+  readline,
+  stdenv,
+  zlib,
+  versionCheckHook,
+  nix-update-script,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "libisoburn";
-  version = "1.5.6";
+  version = "1.5.8.pl02";
 
   src = fetchFromGitea {
     domain = "dev.lovelyhq.com";
     owner = "libburnia";
     repo = "libisoburn";
-    rev = "release-${finalAttrs.version}";
-    hash = "sha256-16qNVlWFVXfvbte5EgP/u193wK2GV/r22hVX0SZWr+0=";
+    tag = "release-${finalAttrs.version}";
+    hash = "sha256-wYX2foI0YXrhVENz8QqfS9IdXwbsHP7rqYOWzlo8FdM=";
   };
+
+  # Drop the Tcl/Tk frontend and the xorriso-dd-target script, plus their
+  # man/info pages. The frontend needs BWidget (not provided by tk), and
+  # xorriso-dd-target hardcodes FHS paths for lsblk/dd/umount.
+  patches = [
+    ./no-tcltk-dd-target.patch
+  ];
 
   nativeBuildInputs = [
     autoreconfHook
@@ -32,33 +39,42 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   buildInputs = [
-    bzip2
-    libcdio
-    libiconv
     readline
     zlib
     libburn
     libisofs
-  ] ++ lib.optionals stdenv.isLinux [
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
     acl
-    attr
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    libiconv
   ];
 
-  propagatedBuildInputs = lib.optionals stdenv.isLinux [
-    acl
+  outputs = [
+    "out"
+    "lib"
+    "dev"
+    "info"
+    "man"
   ];
-
-  outputs = [ "out" "lib" "dev" "info" "man" ];
 
   strictDeps = true;
+  __structuredAttrs = true;
+  enableParallelBuilding = true;
+
+  doInstallCheck = true;
+  nativeInstallCheckInputs = [ versionCheckHook ];
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     homepage = "http://libburnia-project.org/";
     description = "Enables creation and expansion of ISO-9660 filesystems on CD/DVD/BD";
-    changelog = "https://dev.lovelyhq.com/libburnia/libisoburn/src/tag/${finalAttrs.src.rev}/ChangeLog";
+    changelog = "https://dev.lovelyhq.com/libburnia/libisoburn/src/tag/${finalAttrs.src.tag}/ChangeLog";
     license = lib.licenses.gpl2Plus;
-    mainProgram = "osirrox";
-    maintainers = with lib.maintainers; [ AndersonTorres ];
+    maintainers = with lib.maintainers; [ ccicnce113424 ];
+    mainProgram = "xorriso";
     inherit (libisofs.meta) platforms;
   };
 })

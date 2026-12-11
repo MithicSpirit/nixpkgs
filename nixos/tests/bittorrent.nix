@@ -6,12 +6,12 @@
 # which only works if the first client successfully uses the UPnP-IGD
 # protocol to poke a hole in the NAT.
 
-import ./make-test-python.nix ({ pkgs, ... }:
+{ lib, hostPkgs, ... }:
 
 let
 
   # Some random file to serve.
-  file = pkgs.hello.src;
+  file = hostPkgs.hello.src;
 
   internalRouterAddress = "192.168.3.1";
   internalClient1Address = "192.168.3.2";
@@ -20,98 +20,130 @@ let
   externalTrackerAddress = "80.100.100.3";
 
   download-dir = "/var/lib/transmission/Downloads";
-  transmissionConfig = { ... }: {
-    environment.systemPackages = [ pkgs.transmission_3 ];
-    services.transmission = {
-      enable = true;
-      settings = {
-        dht-enabled = false;
-        message-level = 2;
-        inherit download-dir;
+  transmissionConfig =
+    { pkgs, ... }:
+    {
+      services.transmission = {
+        enable = true;
+        settings = {
+          dht-enabled = false;
+          message-level = 2;
+          inherit download-dir;
+        };
       };
     };
-  };
 in
 
 {
   name = "bittorrent";
-  meta = with pkgs.lib.maintainers; {
-    maintainers = [ domenkozar rob bobvanderlinden ];
+  meta = with lib.maintainers; {
+    maintainers = [
+      rob
+      bobvanderlinden
+    ];
   };
 
   nodes = {
-    tracker = { pkgs, ... }: {
-      imports = [ transmissionConfig ];
+    tracker =
+      { pkgs, ... }:
+      {
+        imports = [ transmissionConfig ];
 
-      virtualisation.vlans = [ 1 ];
-      networking.firewall.enable = false;
-      networking.interfaces.eth1.ipv4.addresses = [
-        { address = externalTrackerAddress; prefixLength = 24; }
-      ];
+        virtualisation.vlans = [ 1 ];
+        networking.firewall.enable = false;
+        networking.interfaces.eth1.ipv4.addresses = [
+          {
+            address = externalTrackerAddress;
+            prefixLength = 24;
+          }
+        ];
 
-      # We need Apache on the tracker to serve the torrents.
-      services.httpd = {
-        enable = true;
-        virtualHosts = {
-          "torrentserver.org" = {
-            adminAddr = "foo@example.org";
-            documentRoot = "/tmp";
+        # We need Apache on the tracker to serve the torrents.
+        services.httpd = {
+          enable = true;
+          virtualHosts = {
+            "torrentserver.org" = {
+              adminAddr = "foo@example.org";
+              documentRoot = "/tmp";
+            };
           };
         };
+        services.opentracker.enable = true;
       };
-      services.opentracker.enable = true;
-    };
 
-    router = { pkgs, nodes, ... }: {
-      virtualisation.vlans = [ 1 2 ];
-      networking.nat.enable = true;
-      networking.nat.internalInterfaces = [ "eth2" ];
-      networking.nat.externalInterface = "eth1";
-      networking.firewall.enable = true;
-      networking.firewall.trustedInterfaces = [ "eth2" ];
-      networking.interfaces.eth0.ipv4.addresses = [];
-      networking.interfaces.eth1.ipv4.addresses = [
-        { address = externalRouterAddress; prefixLength = 24; }
-      ];
-      networking.interfaces.eth2.ipv4.addresses = [
-        { address = internalRouterAddress; prefixLength = 24; }
-      ];
-      services.miniupnpd = {
-        enable = true;
-        externalInterface = "eth1";
-        internalIPs = [ "eth2" ];
-        appendConfig = ''
-          ext_ip=${externalRouterAddress}
-        '';
+    router =
+      { pkgs, nodes, ... }:
+      {
+        virtualisation.vlans = [
+          1
+          2
+        ];
+        networking.nat.enable = true;
+        networking.nat.internalInterfaces = [ "eth2" ];
+        networking.nat.externalInterface = "eth1";
+        networking.firewall.enable = true;
+        networking.firewall.trustedInterfaces = [ "eth2" ];
+        networking.interfaces.eth0.ipv4.addresses = [ ];
+        networking.interfaces.eth1.ipv4.addresses = [
+          {
+            address = externalRouterAddress;
+            prefixLength = 24;
+          }
+        ];
+        networking.interfaces.eth2.ipv4.addresses = [
+          {
+            address = internalRouterAddress;
+            prefixLength = 24;
+          }
+        ];
+        services.miniupnpd = {
+          enable = true;
+          externalInterface = "eth1";
+          internalIPs = [ "eth2" ];
+          appendConfig = ''
+            ext_ip=${externalRouterAddress}
+          '';
+        };
       };
-    };
 
-    client1 = { pkgs, nodes, ... }: {
-      imports = [ transmissionConfig ];
-      environment.systemPackages = [ pkgs.miniupnpc ];
+    client1 =
+      { pkgs, nodes, ... }:
+      {
+        imports = [ transmissionConfig ];
+        environment.systemPackages = [ pkgs.miniupnpc ];
 
-      virtualisation.vlans = [ 2 ];
-      networking.interfaces.eth0.ipv4.addresses = [];
-      networking.interfaces.eth1.ipv4.addresses = [
-        { address = internalClient1Address; prefixLength = 24; }
-      ];
-      networking.defaultGateway = internalRouterAddress;
-      networking.firewall.enable = false;
-    };
+        virtualisation.vlans = [ 2 ];
+        networking.interfaces.eth0.ipv4.addresses = [ ];
+        networking.interfaces.eth1.ipv4.addresses = [
+          {
+            address = internalClient1Address;
+            prefixLength = 24;
+          }
+        ];
+        networking.defaultGateway = internalRouterAddress;
+        networking.firewall.enable = false;
+      };
 
-    client2 = { pkgs, ... }: {
-      imports = [ transmissionConfig ];
+    client2 =
+      { pkgs, ... }:
+      {
+        imports = [ transmissionConfig ];
 
-      virtualisation.vlans = [ 1 ];
-      networking.interfaces.eth0.ipv4.addresses = [];
-      networking.interfaces.eth1.ipv4.addresses = [
-        { address = externalClient2Address; prefixLength = 24; }
-      ];
-      networking.firewall.enable = false;
-    };
+        virtualisation.vlans = [ 1 ];
+        networking.interfaces.eth0.ipv4.addresses = [ ];
+        networking.interfaces.eth1.ipv4.addresses = [
+          {
+            address = externalClient2Address;
+            prefixLength = 24;
+          }
+        ];
+        networking.firewall.enable = false;
+      };
   };
 
-  testScript = { nodes, ... }: ''
+  testScript =
+    { nodes, ... }:
+    ''
       start_all()
 
       # Wait for network and miniupnpd.
@@ -120,6 +152,7 @@ in
       router.wait_for_unit("miniupnpd")
 
       # Create the torrent.
+      tracker.wait_for_unit("transmission")
       tracker.succeed("mkdir ${download-dir}/data")
       tracker.succeed(
           "cp ${file} ${download-dir}/data/test.tar.bz2"
@@ -144,7 +177,9 @@ in
       tracker.wait_for_unit("httpd")
       client1.systemctl("start network-online.target")
       client1.wait_for_unit("network-online.target")
-      client1.succeed("transmission-remote --add http://${externalTrackerAddress}/test.torrent >&2 &")
+      client1.wait_for_unit("transmission")
+      client1.succeed("curl -fsSL http://${externalTrackerAddress}/test.torrent -o /tmp/test.torrent")
+      client1.succeed("transmission-remote --add /tmp/test.torrent")
       client1.wait_for_file("${download-dir}/test.tar.bz2")
       client1.succeed(
           "cmp ${download-dir}/test.tar.bz2 ${file}"
@@ -157,12 +192,14 @@ in
       # the first client created a NAT hole in the router.
       client2.systemctl("start network-online.target")
       client2.wait_for_unit("network-online.target")
+      client2.wait_for_unit("transmission")
+      client2.succeed("curl -fsSL http://${externalTrackerAddress}/test.torrent -o /tmp/test.torrent")
       client2.succeed(
-          "transmission-remote --add http://${externalTrackerAddress}/test.torrent --no-portmap --no-dht >&2 &"
+          "transmission-remote --add /tmp/test.torrent --no-portmap --no-dht"
       )
       client2.wait_for_file("${download-dir}/test.tar.bz2")
       client2.succeed(
           "cmp ${download-dir}/test.tar.bz2 ${file}"
       )
     '';
-})
+}

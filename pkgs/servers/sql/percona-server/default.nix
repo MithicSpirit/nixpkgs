@@ -1,15 +1,11 @@
-pkgs: {
-  percona-server_lts = pkgs.callPackage ./lts.nix {
-    inherit (pkgs.darwin) developer_cmds DarwinTools;
-    inherit (pkgs.darwin.apple_sdk.frameworks) CoreServices;
-    boost = pkgs.boost177; # Configure checks for specific version.
-    icu = pkgs.icu69;
-    protobuf = pkgs.protobuf_21;
+self: {
+  percona-server_8_4 = self.callPackage ./common.nix { } {
+    version = "8.4.11-11";
+    hash = "sha256-L7kOI1wlGD1zyXLLpIGjLqLZDO/KBmn+B4be/CrN+hg=";
   };
-  percona-server_innovation = pkgs.callPackage ./innovation.nix {
-    inherit (pkgs.darwin) developer_cmds DarwinTools;
-    inherit (pkgs.darwin.apple_sdk.frameworks) CoreServices;
-    # newer versions cause linking failures against `libabsl_spinlock_wait`
-    protobuf = pkgs.protobuf_21;
+  percona-server_9_7 = self.callPackage ./common.nix { } {
+    version = "9.7.2-3";
+    hash = "sha256-343unNz7tXxlquhk5oeK7EO/hBwotcH7pgoSI3NRoFM=";
   };
+  percona-server = self.percona-server_8_4;
 }

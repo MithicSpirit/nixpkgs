@@ -1,67 +1,116 @@
 {
+  callPackage,
   lib,
   stdenv,
+  testers,
   buildPythonPackage,
+  python,
+  pytestCheckHook,
+  # fetchers
   fetchFromGitHub,
-  gcc10,
-  cmake,
-  boost179,
-  icu,
-  swig,
-  pcre,
-  opencascade-occt_7_6,
-  opencollada,
-  libxml2,
+  gitUpdater,
+  # native dependencies
+  ifcopenshell,
+
+  # python deps
+  ## tools
+  setuptools,
+  setuptools-scm,
+  build,
+  pytest,
+  ## dependencies
+  isodate,
+  lark,
+  numpy,
+  pyparsing,
+  python-dateutil,
+  shapely,
+  typing-extensions,
+  ## additional deps for tests
+  toposort,
+  requests,
+  lxml,
+  networkx,
+  tabulate,
+  xmlschema,
+  xsdata,
 }:
 let
-  opencascade-occt = opencascade-occt_7_6;
+  # ifcopenshell-python build againts a specific native commit, which used to not be
+  # the same as the ifcconvert release.
+  # However upstream should now garantee that:
+  # see https://github.com/IfcOpenShell/IfcOpenShell/issues/6974#issuecomment-5017442743
+  # and https://github.com/IfcOpenShell/IfcOpenShell/blob/ifcopenshell-python-0.8.5/src/ifcopenshell-python/Makefile#L58
+  ifcopenshellNative = ifcopenshell.override {
+    python3 = python;
+    withPython = true;
+  };
 in
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "ifcopenshell";
-  version = "240611";
-  format = "other";
+  version = "0.9.0post1";
+  pyproject = true;
 
   src = fetchFromGitHub {
     owner = "IfcOpenShell";
     repo = "IfcOpenShell";
-    rev = "refs/tags/blenderbim-${version}";
+    tag = "ifcopenshell-python-${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-fCgxSambC01qb14EoZTrVxNNw8H3nX8oMi6gk0O/HmQ=";
+    hash = "sha256-cm7Duje0bxl8CLe59c7g8quNxpSFUaPrf7ljrRznuMY=";
   };
 
-  nativeBuildInputs = [
-    gcc10
-    cmake
+  build-system = [
+    setuptools
+    setuptools-scm
   ];
 
-  buildInputs = [
-    boost179
-    icu
-    pcre
-    libxml2
-  ];
-
+  # copy the native part
   preConfigure = ''
-    cd cmake
+    cd src/ifcopenshell-python
+    cp -v ${lib.getLib ifcopenshellNative}/${python.sitePackages}/ifcwrap/ifcopenshell_wrapper.py ./ifcopenshell
+    cp ${lib.getLib ifcopenshellNative}/${python.sitePackages}/ifcwrap/_ifcopenshell_wrapper.cpython-${
+      lib.versions.major python.version + lib.versions.minor python.version
+    }-${stdenv.targetPlatform.system}-gnu${stdenv.hostPlatform.extensions.sharedLibrary} ./ifcopenshell
   '';
 
-  PYTHONUSERBASE = ".";
-  cmakeFlags = [
-    "-DUSERSPACE_PYTHON_PREFIX=ON"
-    "-DOCC_INCLUDE_DIR=${opencascade-occt}/include/opencascade"
-    "-DOCC_LIBRARY_DIR=${opencascade-occt}/lib"
-    "-DOPENCOLLADA_INCLUDE_DIR=${opencollada}/include/opencollada"
-    "-DOPENCOLLADA_LIBRARY_DIR=${opencollada}/lib/opencollada"
-    "-DSWIG_EXECUTABLE=${swig}/bin/swig"
-    "-DLIBXML2_INCLUDE_DIR=${libxml2.dev}/include/libxml2"
-    "-DLIBXML2_LIBRARIES=${libxml2.out}/lib/libxml2${stdenv.hostPlatform.extensions.sharedLibrary}"
+  propagatedBuildInputs = [
+    isodate
+    lark
+    numpy
+    pyparsing
+    python-dateutil
+    shapely
+    typing-extensions
   ];
 
-  meta = with lib; {
-    broken = stdenv.isDarwin;
-    description = "Open source IFC library and geometry engine";
-    homepage = "http://ifcopenshell.org/";
-    license = licenses.lgpl3;
-    maintainers = with maintainers; [ fehnomenal ];
+  pythonImportsCheck = [ "ifcopenshell" ];
+
+  env.PYTHONUSERBASE = ".";
+
+  postPatch = ''
+    pushd src/ifcopenshell-python
+    # The build process is here: https://github.com/IfcOpenShell/IfcOpenShell/blob/ifcopenshell-python-0.8.5/src/ifcopenshell-python/Makefile#L126
+    # NOTE: it has changed a *lot* between 0.7.0 and 0.8.0, it *may* change again
+    substituteInPlace pyproject.toml --replace-fail "0.0.0" "${finalAttrs.version}"
+    # NOTE: the following is directly inspired by https://github.com/IfcOpenShell/IfcOpenShell/blob/ifcopenshell-python-0.8.5/src/ifcopenshell-python/Makefile#L143
+    cp ../../README.md README.md
+    popd
+  '';
+
+  # NOTE: activating tests is difficult:
+  # - tests depends on some python packages that are not packaged
+  # - they are inside ifcopenshell source tree (look for bcf, ifcpatch, ...)
+  # - at least bcf itself depends on ifcopenshell itself
+
+  passthru = {
+    updateScript = gitUpdater { rev-prefix = "ifcopenshell-python-"; };
   };
-}
+
+  meta = {
+    broken = stdenv.hostPlatform.isDarwin;
+    description = "Open source IFC library and geometry engine";
+    homepage = "https://ifcopenshell.org/";
+    license = lib.licenses.lgpl3;
+    teams = [ lib.teams.geospatial ];
+  };
+})

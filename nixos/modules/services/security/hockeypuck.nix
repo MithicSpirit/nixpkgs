@@ -1,13 +1,21 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.services.hockeypuck;
   settingsFormat = pkgs.formats.toml { };
-in {
-  meta.maintainers = with lib.maintainers; [ etu ];
+in
+{
+  meta.maintainers = lib.teams.ngi.members;
 
   options.services.hockeypuck = {
     enable = lib.mkEnableOption "Hockeypuck OpenPGP Key Server";
+
+    package = lib.mkPackageOption pkgs "hockeypuck" { };
 
     port = lib.mkOption {
       default = 11371;
@@ -23,10 +31,10 @@ in {
           hockeypuck = {
             loglevel = "INFO";
             logfile = "/var/log/hockeypuck/hockeypuck.log";
-            indexTemplate = "''${pkgs.hockeypuck-web}/share/templates/index.html.tmpl";
-            vindexTemplate = "''${pkgs.hockeypuck-web}/share/templates/index.html.tmpl";
-            statsTemplate = "''${pkgs.hockeypuck-web}/share/templates/stats.html.tmpl";
-            webroot = "''${pkgs.hockeypuck-web}/share/webroot";
+            indexTemplate = "''${cfg.package.passthru.web}/share/templates/index.html.tmpl";
+            vindexTemplate = "''${cfg.package.passthru.web}/share/templates/index.html.tmpl";
+            statsTemplate = "''${cfg.package.passthru.web}/share/templates/stats.html.tmpl";
+            webroot = "''${cfg.package.passthru.web}/share/webroot";
 
             hkp.bind = ":''${toString cfg.port}";
 
@@ -67,10 +75,10 @@ in {
     services.hockeypuck.settings.hockeypuck = {
       loglevel = lib.mkDefault "INFO";
       logfile = "/var/log/hockeypuck/hockeypuck.log";
-      indexTemplate = "${pkgs.hockeypuck-web}/share/templates/index.html.tmpl";
-      vindexTemplate = "${pkgs.hockeypuck-web}/share/templates/index.html.tmpl";
-      statsTemplate = "${pkgs.hockeypuck-web}/share/templates/stats.html.tmpl";
-      webroot = "${pkgs.hockeypuck-web}/share/webroot";
+      indexTemplate = "${cfg.package.passthru.web}/share/templates/index.html.tmpl";
+      vindexTemplate = "${cfg.package.passthru.web}/share/templates/index.html.tmpl";
+      statsTemplate = "${cfg.package.passthru.web}/share/templates/stats.html.tmpl";
+      webroot = "${cfg.package.passthru.web}/share/webroot";
 
       hkp.bind = ":${toString cfg.port}";
 
@@ -85,16 +93,19 @@ in {
       group = "hockeypuck";
       description = "Hockeypuck user";
     };
-    users.groups.hockeypuck = {};
+    users.groups.hockeypuck = { };
 
     systemd.services.hockeypuck = {
       description = "Hockeypuck OpenPGP Key Server";
-      after = [ "network.target" "postgresql.target" ];
+      after = [
+        "network.target"
+        "postgresql.target"
+      ];
       wantedBy = [ "multi-user.target" ];
       serviceConfig = {
         WorkingDirectory = "/var/lib/hockeypuck";
         User = "hockeypuck";
-        ExecStart = "${pkgs.hockeypuck}/bin/hockeypuck -config ${settingsFormat.generate "config.toml" cfg.settings}";
+        ExecStart = "${lib.getExe cfg.package} -config ${settingsFormat.generate "config.toml" cfg.settings}";
         Restart = "always";
         RestartSec = "5s";
         LogsDirectory = "hockeypuck";

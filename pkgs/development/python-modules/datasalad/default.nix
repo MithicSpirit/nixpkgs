@@ -1,25 +1,25 @@
 {
   buildPythonPackage,
-  fetchFromGitHub,
+  fetchgit,
   hatchling,
   hatch-vcs,
   lib,
+  gitMinimal,
   more-itertools,
   psutil,
   pytestCheckHook,
   unzip,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "datasalad";
-  version = "0.2.1";
+  version = "0.9.0";
   pyproject = true;
 
-  src = fetchFromGitHub {
-    owner = "datalad";
-    repo = "datasalad";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-qgHWTokNBzJcBbEPCA/YfklzqyX1lM2yro7ElqBfrig=";
+  src = fetchgit {
+    url = "https://hub.datalad.org/datalad/datasalad.git";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-yImgMl5HGWovnACCvgsDyetPoE2ubrZq0eZAddkF4Tk=";
   };
 
   build-system = [
@@ -28,6 +28,7 @@ buildPythonPackage rec {
   ];
 
   nativeCheckInputs = [
+    gitMinimal
     pytestCheckHook
     more-itertools
     psutil
@@ -38,9 +39,9 @@ buildPythonPackage rec {
 
   meta = {
     description = "Pure-Python library with a collection of utilities for working with Git and git-annex";
-    changelog = "https://github.com/datalad/datasalad/blob/main/CHANGELOG.md";
-    homepage = "https://github.com/datalad/datasalad";
+    changelog = "https://hub.datalad.org/datalad/datasalad/src/branch/main/CHANGELOG.md";
+    homepage = "https://hub.datalad.org/datalad/datasalad";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ gador ];
   };
-}
+})

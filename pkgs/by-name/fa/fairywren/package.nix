@@ -1,7 +1,12 @@
-{ lib
-, stdenvNoCC
-, fetchFromGitLab
-, colorVariants ? [] # default: install all icons
+{
+  lib,
+  stdenvNoCC,
+  fetchFromGitLab,
+  hicolor-icon-theme,
+  kdePackages,
+  papirus-icon-theme,
+  unstableGitUpdater,
+  colorVariants ? [ ], # default: install all icons
 }:
 
 let
@@ -14,31 +19,50 @@ let
 in
 lib.checkListOfEnum "${pname}: colorVariants" colorVariantList colorVariants
 
-stdenvNoCC.mkDerivation {
-  inherit pname;
-  version = "0-unstable-2024-06-10";
+  stdenvNoCC.mkDerivation
+  {
+    __structuredAttrs = true;
+    strictDeps = true;
 
-  src = fetchFromGitLab{
-    owner = "aiyahm";
-    repo = "FairyWren-Icons";
-    rev = "a86736cc9ff50af0ca59ef31c464da2f9e9da103";
-    hash = "sha256-IzTq45lMdlAt+mEb7gpp1hWKBUSeLWINK53Sv4RithI=";
-  };
+    inherit pname;
+    version = "0-unstable-2026-11-27";
 
-  installPhase = ''
-    runHook preInstall
-    mkdir -p $out/share/icons
-    cp -r ${lib.concatStringsSep " " (if colorVariants != [] then colorVariants else colorVariantList)} $out/share/icons/
-    runHook postInstall
-  '';
+    src = fetchFromGitLab {
+      owner = "FreshDoctor";
+      repo = "FairyWren-Icons";
+      rev = "dcdf32598224cb10d9c895a06c12b040feca1247";
+      hash = "sha256-/aRXiqFUAQ9ABuSvMyBjQqiKr6CTRwTCJy1rpl7qlAc=";
+    };
 
-  dontFixup = true;
+    propagatedBuildInputs = [
+      hicolor-icon-theme
+      kdePackages.breeze-icons
+      papirus-icon-theme
+    ];
 
-  meta = with lib; {
-    description = "FairyWren Icon Set";
-    homepage = "https://gitlab.com/aiyahm/FairyWren-Icons";
-    maintainers = with maintainers; [ d3vil0p3r ];
-    platforms = platforms.all;
-    license = with licenses; [ gpl3Plus ];
-  };
-}
+    dontDropIconThemeCache = true;
+    dontWrapQtApps = true;
+
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/share/icons
+      cp -r ${
+        lib.concatStringsSep " " (if colorVariants != [ ] then colorVariants else colorVariantList)
+      } $out/share/icons/
+      runHook postInstall
+    '';
+
+    dontFixup = true;
+
+    passthru.updateScript = unstableGitUpdater {
+      hardcodeZeroVersion = true;
+    };
+
+    meta = {
+      description = "FairyWren Icon Set";
+      homepage = "https://gitlab.com/FreshDoctor/FairyWren-Icons";
+      maintainers = with lib.maintainers; [ iamanaws ];
+      platforms = lib.platforms.linux;
+      license = lib.licenses.gpl3Plus;
+    };
+  }

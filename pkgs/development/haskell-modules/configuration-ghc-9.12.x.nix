@@ -1,14 +1,21 @@
 { pkgs, haskellLib }:
 
+self: super:
+
 let
   inherit (pkgs) lib;
 
-  disableParallelBuilding = haskellLib.overrideCabal (drv: { enableParallelBuilding = false; });
+  warnAfterVersion =
+    ver: pkg:
+    lib.warnIf (lib.versionOlder ver
+      super.${pkg.pname}.version
+    ) "override for haskell.packages.ghc912.${pkg.pname} may no longer be needed" pkg;
+
 in
 
-self: super: {
-  llvmPackages = lib.dontRecurseIntoAttrs self.ghc.llvmPackages;
+with haskellLib;
 
+{
   # Disable GHC core libraries
   array = null;
   base = null;
@@ -20,6 +27,7 @@ self: super: {
   deepseq = null;
   directory = null;
   exceptions = null;
+  file-io = null;
   filepath = null;
   ghc-bignum = null;
   ghc-boot = null;
@@ -32,6 +40,8 @@ self: super: {
   ghc-prim = null;
   ghc-toolchain = null;
   ghci = null;
+  haddock-api = null;
+  haddock-library = null;
   haskeline = null;
   hpc = null;
   integer-gmp = null;
@@ -46,13 +56,22 @@ self: super: {
   system-cxx-std-lib = null;
   template-haskell = null;
   # GHC only builds terminfo if it is a native compiler
-  terminfo = if pkgs.stdenv.hostPlatform == pkgs.stdenv.buildPlatform then null else haskellLib.doDistribute self.terminfo_0_4_1_6;
+  terminfo =
+    if pkgs.stdenv.hostPlatform == pkgs.stdenv.buildPlatform then
+      null
+    else
+      doDistribute self.terminfo_0_4_1_7;
   text = null;
   time = null;
   transformers = null;
   unix = null;
   xhtml = null;
+  Win32 = null;
 
-  # https://gitlab.haskell.org/ghc/ghc/-/issues/23392
-  gi-gtk = disableParallelBuilding super.gi-gtk;
+  #
+  # Jailbreaks
+  #
+
+  decimal-literals = doJailbreak super.decimal-literals; # base <4.21
+  matrix-client = doJailbreak super.matrix-client; # time <1.13
 }

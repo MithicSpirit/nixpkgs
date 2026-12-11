@@ -1,25 +1,58 @@
-{ lib
-, buildGoModule
-, fetchFromGitHub
+{
+  lib,
+  buildGoModule,
+  fetchFromGitHub,
+  versionCheckHook,
 }:
 
-let
+buildGoModule (finalAttrs: {
   pname = "gate";
-  version = "0.39.2";
-in
-buildGoModule {
-  inherit pname version;
+  version = "0.83.4";
 
   src = fetchFromGitHub {
     owner = "minekube";
     repo = "gate";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-ocstveux4nSev6jUx0niGxjKk0ljEhhagmHpUKncrQY=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-V5A3RjiZ3D0qd3Ki1h/TC/8GouMTO+QFLNDbF0ZZNnY=";
   };
 
-  vendorHash = "sha256-e+XIftRRP0Dig6nIRdxE1x60RU8oXChTyyLIEGOQ5Yc=";
+  # go mod vendor fails on geyserlite and vialite: their optional //go:embed assets
+  # (behind the geyserlite_embed and vialite_embed build tags) aren't in the modules
+  proxyVendor = true;
+  vendorHash = "sha256-3PRurHB8hY/nfumXXW8W4oW/TNA4r98rlc6ROFEd8iQ=";
 
-  ldflags = [ "-s" "-w" ];
+  ldflags = [
+    "-s"
+    "-w"
+    "-X go.minekube.com/gate/pkg/version.Version=${finalAttrs.version}"
+  ];
+
+  # tests bind UDP ports
+  __darwinAllowLocalNetworking = true;
+
+  checkFlags =
+    let
+      # these tests of upstream's CI and release scripts create helper scripts with a
+      # /usr/bin/env shebang, which doesn't exist in the sandbox
+      skippedTests = [
+        "TestLintWrapperSelfTestRuns"
+        "TestPublishImagesFailsClosedOnANonTransientFailure"
+        "TestPublishImagesRetriesOnlyTheRegistryReadAfterWriteRace"
+        "TestPublishImagesRetryIsBounded"
+        "TestVerifyPublishedImagesIsFailClosed"
+      ];
+    in
+    [ "-skip=^${lib.concatStringsSep "$|^" skippedTests}$" ];
+
+  # this test requires network access, therefore it should not be run
+  preCheck = ''
+    rm ./pkg/edition/bedrock/geyser/managed/download_test.go
+  '';
+
+  excludedPackages = [ ".web" ];
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
 
   meta = {
     description = "High-Performance, Low-Memory, Lightweight, Extensible Minecraft Reverse Proxy";
@@ -33,5 +66,4 @@ buildGoModule {
     maintainers = with lib.maintainers; [ XBagon ];
     mainProgram = "gate";
   };
-}
-
+})

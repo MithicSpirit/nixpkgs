@@ -1,2018 +1,2454 @@
-{ lib, newScope, pkgs, config }:
+{
+  lib,
+  newScope,
+  pkgs,
+  config,
+}:
 
 let
   liftJaneStreet = self: super: super.janeStreet // super;
 
-  mkOcamlPackages = ocaml:
-    (lib.makeScope newScope (self: with self;
-  {
-    inherit ocaml;
-
-    ### A ###
-    aches = callPackage ../development/ocaml-modules/aches { };
-    aches-lwt = callPackage ../development/ocaml-modules/aches/lwt.nix { };
-
-    afl-persistent = callPackage ../development/ocaml-modules/afl-persistent { };
-
-    alcotest = callPackage ../development/ocaml-modules/alcotest {};
-
-    alcotest-lwt = callPackage ../development/ocaml-modules/alcotest/lwt.nix {};
-
-    alcotest-mirage = callPackage ../development/ocaml-modules/alcotest/mirage.nix {};
-
-    algaeff = callPackage ../development/ocaml-modules/algaeff { };
-
-    alsa = callPackage ../development/ocaml-modules/alsa { };
-
-    angstrom = callPackage ../development/ocaml-modules/angstrom { };
-
-    angstrom-async = callPackage ../development/ocaml-modules/angstrom-async { };
-
-    angstrom-lwt-unix = callPackage ../development/ocaml-modules/angstrom-lwt-unix { };
-
-    angstrom-unix = callPackage ../development/ocaml-modules/angstrom-unix { };
-
-    ansiterminal = callPackage ../development/ocaml-modules/ansiterminal { };
-
-    ao = callPackage ../development/ocaml-modules/ao { };
-
-    apron = callPackage ../development/ocaml-modules/apron { };
-
-    arp = callPackage ../development/ocaml-modules/arp { };
-
-    asai = callPackage ../development/ocaml-modules/asai { };
-
-    asetmap = callPackage ../development/ocaml-modules/asetmap { };
-
-    asn1-combinators = callPackage ../development/ocaml-modules/asn1-combinators { };
-
-    astring = callPackage ../development/ocaml-modules/astring { };
-
-    atd = callPackage ../development/ocaml-modules/atd { };
-
-    atdgen = callPackage ../development/ocaml-modules/atdgen { };
-
-    atdgen-codec-runtime = callPackage ../development/ocaml-modules/atdgen/codec-runtime.nix { };
-
-    atdgen-runtime = callPackage ../development/ocaml-modules/atdgen/runtime.nix { };
-
-    awa = callPackage ../development/ocaml-modules/awa { };
-
-    awa-mirage = callPackage ../development/ocaml-modules/awa/mirage.nix { };
-
-    ### B ###
-
-    b0 = callPackage ../development/ocaml-modules/b0 { };
-
-    backoff = callPackage ../development/ocaml-modules/backoff { };
-
-    bap = janeStreet_0_15.bap;
-
-    base64 = callPackage ../development/ocaml-modules/base64 { };
-
-    batteries = callPackage ../development/ocaml-modules/batteries { };
-
-    bdd = callPackage ../development/ocaml-modules/bdd { };
-
-    benchmark = callPackage ../development/ocaml-modules/benchmark { };
-
-    bheap = callPackage ../development/ocaml-modules/bheap { };
-
-    bigarray-compat = callPackage ../development/ocaml-modules/bigarray-compat { };
-
-    bigarray-overlap = callPackage ../development/ocaml-modules/bigarray-overlap { };
-
-    bigstring = callPackage ../development/ocaml-modules/bigstring { };
-
-    bigstringaf = callPackage ../development/ocaml-modules/bigstringaf { };
-
-    bindlib = callPackage ../development/ocaml-modules/bindlib { };
-
-    biniou = callPackage ../development/ocaml-modules/biniou { };
-
-    binning = callPackage ../development/ocaml-modules/binning { };
-
-    biocaml = janeStreet_0_15.biocaml;
-
-    biotk = callPackage ../development/ocaml-modules/biotk { };
-
-    bisect_ppx = callPackage ../development/ocaml-modules/bisect_ppx { };
-
-    bistro = callPackage ../development/ocaml-modules/bistro { };
-
-    bitstring = callPackage ../development/ocaml-modules/bitstring { };
-
-    bitv = callPackage ../development/ocaml-modules/bitv { };
-
-    bjack = callPackage ../development/ocaml-modules/bjack {
-      inherit (pkgs.darwin.apple_sdk.frameworks) Accelerate CoreAudio;
-    };
-
-    bls12-381 = callPackage ../development/ocaml-modules/bls12-381 { };
-    bls12-381-gen = callPackage ../development/ocaml-modules/bls12-381/gen.nix { };
-
-    bls12-381-signature = callPackage ../development/ocaml-modules/bls12-381-signature { };
-
-    bos = callPackage ../development/ocaml-modules/bos { };
-
-    brisk-reconciler = callPackage ../development/ocaml-modules/brisk-reconciler { };
-
-    brr = callPackage ../development/ocaml-modules/brr { };
-
-    bwd = callPackage ../development/ocaml-modules/bwd { };
-
-    bytestring = callPackage ../development/ocaml-modules/bytestring { };
-
-    bz2 = callPackage ../development/ocaml-modules/bz2 { };
-
-    ### C ###
-
-    ca-certs = callPackage ../development/ocaml-modules/ca-certs { };
-
-    ca-certs-nss = callPackage ../development/ocaml-modules/ca-certs-nss { };
-
-    cairo2 = callPackage ../development/ocaml-modules/cairo2 {
-      inherit (pkgs.darwin.apple_sdk.frameworks) ApplicationServices;
-    };
-
-    calendar = callPackage ../development/ocaml-modules/calendar { };
-
-    callipyge = callPackage ../development/ocaml-modules/callipyge { };
-
-    camlidl = callPackage ../development/tools/ocaml/camlidl { };
-
-    camlimages = callPackage ../development/ocaml-modules/camlimages { };
-
-    camlp-streams = callPackage ../development/ocaml-modules/camlp-streams { };
-
-    camlp4 =
-      if lib.versionOlder "4.02" ocaml.version
-      then callPackage ../development/tools/ocaml/camlp4 { }
-      else null;
-
-    camlp5 = callPackage ../development/tools/ocaml/camlp5 { };
-
-    # Compatibility alias
-    camlp5_strict = camlp5;
-
-    camlpdf = callPackage ../development/ocaml-modules/camlpdf { };
-
-    camlzip = callPackage ../development/ocaml-modules/camlzip { };
-
-    camomile =
-      if lib.versionOlder "4.02" ocaml.version
-      then callPackage ../development/ocaml-modules/camomile { }
-      else callPackage ../development/ocaml-modules/camomile/0.8.5.nix { };
-
-    capnp = callPackage ../development/ocaml-modules/capnp { };
-
-    caqti = callPackage ../development/ocaml-modules/caqti { };
-
-    caqti-async = callPackage ../development/ocaml-modules/caqti/async.nix { };
-
-    caqti-driver-mariadb = callPackage ../development/ocaml-modules/caqti/driver-mariadb.nix { };
-
-    caqti-driver-postgresql = callPackage ../development/ocaml-modules/caqti/driver-postgresql.nix { };
-
-    caqti-driver-sqlite3 = callPackage ../development/ocaml-modules/caqti/driver-sqlite3.nix { };
-
-    caqti-dynload = callPackage ../development/ocaml-modules/caqti/dynload.nix { };
-
-    caqti-lwt = callPackage ../development/ocaml-modules/caqti/lwt.nix { };
-
-    caqti-type-calendar = callPackage ../development/ocaml-modules/caqti/type-calendar.nix { };
-
-    carton = callPackage ../development/ocaml-modules/carton { };
-
-    carton-git = callPackage ../development/ocaml-modules/carton/git.nix { };
-
-    carton-lwt = callPackage ../development/ocaml-modules/carton/lwt.nix {
-      git-binary = pkgs.git;
-    };
-
-    cfstream = callPackage ../development/ocaml-modules/cfstream { };
-
-    chacha = callPackage ../development/ocaml-modules/chacha { };
-
-    checkseum = callPackage ../development/ocaml-modules/checkseum { };
-
-    chrome-trace = callPackage ../development/ocaml-modules/chrome-trace { };
-
-    cil = callPackage ../development/ocaml-modules/cil { };
-
-    clap = callPackage ../development/ocaml-modules/clap { };
-
-    class_group_vdf = callPackage ../development/ocaml-modules/class_group_vdf { };
-
-    cmarkit = callPackage ../development/ocaml-modules/cmarkit { };
-
-    # The 1.1.0 release broke a lot of packages and is not compatible with
-    # OCaml < 4.08.
-    cmdliner =
-      if lib.versionAtLeast ocaml.version "4.08"
-      then cmdliner_1_1
-      else cmdliner_1_0;
-
-    cmdliner_1_0 = callPackage ../development/ocaml-modules/cmdliner/1_0.nix { };
-
-    cmdliner_1_1 = callPackage ../development/ocaml-modules/cmdliner/1_1.nix { };
-
-    cohttp = callPackage ../development/ocaml-modules/cohttp { };
-
-    cohttp-async = callPackage ../development/ocaml-modules/cohttp/async.nix { };
-
-    cohttp-lwt = callPackage ../development/ocaml-modules/cohttp/lwt.nix { };
-
-    cohttp-lwt-jsoo = callPackage ../development/ocaml-modules/cohttp/lwt-jsoo.nix { };
-
-    cohttp-lwt-unix = callPackage ../development/ocaml-modules/cohttp/lwt-unix.nix { };
-
-    cohttp-top = callPackage ../development/ocaml-modules/cohttp/top.nix { };
-
-    coin =  callPackage ../development/ocaml-modules/coin { };
-
-    color = callPackage ../development/ocaml-modules/color { };
-
-    colors = callPackage ../development/ocaml-modules/colors { };
-
-    conduit = callPackage ../development/ocaml-modules/conduit { };
-
-    conduit-async = callPackage ../development/ocaml-modules/conduit/async.nix { };
-
-    conduit-lwt = callPackage ../development/ocaml-modules/conduit/lwt.nix { };
-
-    conduit-lwt-unix = callPackage ../development/ocaml-modules/conduit/lwt-unix.nix { };
-
-    conduit-mirage = callPackage ../development/ocaml-modules/conduit/mirage.nix { };
-
-    config = callPackage ../development/ocaml-modules/config { };
-
-    config-file = callPackage ../development/ocaml-modules/config-file { };
-
-    containers = callPackage ../development/ocaml-modules/containers { };
-
-    containers-data = callPackage ../development/ocaml-modules/containers/data.nix { };
-
-    cooltt = callPackage ../development/ocaml-modules/cooltt { };
-
-    cow = callPackage ../development/ocaml-modules/cow { };
-
-    cpdf = callPackage ../development/ocaml-modules/cpdf { };
-
-    cppo = callPackage ../development/tools/ocaml/cppo { };
-
-    cppo_ocamlbuild = callPackage ../development/tools/ocaml/cppo/ocamlbuild.nix { };
-
-    cpu = callPackage ../development/ocaml-modules/cpu { };
-
-    cpuid = callPackage ../development/ocaml-modules/cpuid { };
-
-    crowbar = callPackage ../development/ocaml-modules/crowbar { };
-
-    crunch = callPackage ../development/tools/ocaml/crunch { };
-
-    cry = callPackage ../development/ocaml-modules/cry { };
-
-    cryptokit = callPackage ../development/ocaml-modules/cryptokit { };
-
-    csexp = callPackage ../development/ocaml-modules/csexp { };
-
-    cstruct = callPackage ../development/ocaml-modules/cstruct {};
-
-    cstruct-async = callPackage ../development/ocaml-modules/cstruct/async.nix { };
-
-    cstruct-lwt = callPackage ../development/ocaml-modules/cstruct/lwt.nix { };
-
-    cstruct-sexp = callPackage ../development/ocaml-modules/cstruct/sexp.nix {};
-
-    cstruct-unix = callPackage ../development/ocaml-modules/cstruct/unix.nix {};
-
-    csv = callPackage ../development/ocaml-modules/csv { };
-
-    csv-lwt = callPackage ../development/ocaml-modules/csv/lwt.nix { };
-
-    ctypes = callPackage ../development/ocaml-modules/ctypes { };
-
-    ctypes-foreign = callPackage ../development/ocaml-modules/ctypes/foreign.nix { };
-
-    ctypes_stubs_js = callPackage ../development/ocaml-modules/ctypes_stubs_js {
-      inherit (pkgs) nodejs;
-    };
-
-    cudf = callPackage ../development/ocaml-modules/cudf { };
-
-    curly = callPackage ../development/ocaml-modules/curly {
-      inherit (pkgs) curl;
-    };
-
-    curses = callPackage ../development/ocaml-modules/curses { };
-
-    ### D ###
-
-    dap =  callPackage ../development/ocaml-modules/dap { };
-
-    data-encoding = callPackage ../development/ocaml-modules/data-encoding { };
-
-    dates_calc = callPackage ../development/ocaml-modules/dates_calc {  };
-
-    dbf =  callPackage ../development/ocaml-modules/dbf { };
-
-    decompress =  callPackage ../development/ocaml-modules/decompress { };
-
-    dedukti =  callPackage ../development/ocaml-modules/dedukti { };
-
-    diet =  callPackage ../development/ocaml-modules/diet { };
-
-    digestif =  callPackage ../development/ocaml-modules/digestif { };
-
-    directories =  callPackage ../development/ocaml-modules/directories { };
-
-    dispatch =  callPackage ../development/ocaml-modules/dispatch { };
-
-    dns =  callPackage ../development/ocaml-modules/dns { };
-
-    dns-certify =  callPackage ../development/ocaml-modules/dns/certify.nix { };
-
-    dns-cli =  callPackage ../development/ocaml-modules/dns/cli.nix { };
-
-    dns-client =  callPackage ../development/ocaml-modules/dns/client.nix { };
-
-    dns-client-lwt = callPackage ../development/ocaml-modules/dns/client-lwt.nix { };
-
-    dns-client-mirage = callPackage ../development/ocaml-modules/dns/client-mirage.nix { };
-
-    dns-mirage = callPackage ../development/ocaml-modules/dns/mirage.nix { };
-
-    dns-resolver = callPackage ../development/ocaml-modules/dns/resolver.nix { };
-
-    dns-server = callPackage ../development/ocaml-modules/dns/server.nix { };
-
-    dns-stub = callPackage ../development/ocaml-modules/dns/stub.nix { };
-
-    dns-tsig = callPackage ../development/ocaml-modules/dns/tsig.nix { };
-
-    dnssec = callPackage ../development/ocaml-modules/dns/dnssec.nix { };
-
-    dolmen =  callPackage ../development/ocaml-modules/dolmen { };
-
-    dolmen_loop =  callPackage ../development/ocaml-modules/dolmen/loop.nix { };
-
-    dolmen_type =  callPackage ../development/ocaml-modules/dolmen/type.nix { };
-
-    dolog = callPackage ../development/ocaml-modules/dolog { };
-
-    domain-local-await = callPackage ../development/ocaml-modules/domain-local-await { };
-
-    domain-local-timeout = callPackage ../development/ocaml-modules/domain-local-timeout { };
-
-    domain-name = callPackage ../development/ocaml-modules/domain-name { };
-
-    domain_shims = callPackage ../development/ocaml-modules/domain_shims { };
-
-    domainslib = callPackage ../development/ocaml-modules/domainslib { };
-
-    dose3 = callPackage ../development/ocaml-modules/dose3 { };
-
-    dot-merlin-reader = callPackage ../development/tools/ocaml/merlin/dot-merlin-reader.nix { };
-
-    dscheck = callPackage ../development/ocaml-modules/dscheck { };
-
-    dssi = callPackage ../development/ocaml-modules/dssi { };
-
-    dtoa = callPackage ../development/ocaml-modules/dtoa { };
-
-    dtools = callPackage ../development/ocaml-modules/dtools { };
-
-    duff = callPackage ../development/ocaml-modules/duff { };
-
-    dum = callPackage ../development/ocaml-modules/dum { };
-
-    dune_1 = callPackage ../development/tools/ocaml/dune/1.nix { };
-
-    dune_2 =
-      if lib.versionAtLeast ocaml.version "4.08"
-      then callPackage ../development/tools/ocaml/dune/2.nix { }
-      else if lib.versionAtLeast ocaml.version "4.02"
-      then pkgs.dune_2
-      else throw "dune_2 is not available for OCaml ${ocaml.version}";
-
-    dune_3 =
-      if lib.versionAtLeast ocaml.version "4.08"
-      then callPackage ../development/tools/ocaml/dune/3.nix { }
-      else if lib.versionAtLeast ocaml.version "4.02"
-      then pkgs.dune_3
-      else throw "dune_3 is not available for OCaml ${ocaml.version}";
-
-    dune-action-plugin = callPackage ../development/ocaml-modules/dune-action-plugin { };
-
-    dune-build-info = callPackage ../development/ocaml-modules/dune-build-info { };
-
-    dune-configurator = callPackage ../development/ocaml-modules/dune-configurator { };
-
-    dune-glob = callPackage ../development/ocaml-modules/dune-glob { };
-
-    dune-private-libs = callPackage ../development/ocaml-modules/dune-private-libs { };
-
-    dune-release = callPackage ../development/tools/ocaml/dune-release {
-      inherit (pkgs) opam git mercurial coreutils gnutar bzip2;
-    };
-
-    dune-rpc = callPackage ../development/ocaml-modules/dune-rpc { };
-
-    dune-site = callPackage ../development/ocaml-modules/dune-site { };
-
-    duppy = callPackage ../development/ocaml-modules/duppy { };
-
-    duration =  callPackage ../development/ocaml-modules/duration { };
-
-    dyn =  callPackage ../development/ocaml-modules/dyn { };
-
-    dypgen = callPackage ../development/ocaml-modules/dypgen { };
-
-    ### E ###
-
-    earley = callPackage ../development/ocaml-modules/earley { };
-
-    earlybird = callPackage ../development/ocaml-modules/earlybird { };
-
-    easy-format = callPackage ../development/ocaml-modules/easy-format { };
-
-    eigen = callPackage ../development/ocaml-modules/eigen { };
-
-    eio = callPackage ../development/ocaml-modules/eio { };
-    eio_linux = callPackage ../development/ocaml-modules/eio/linux.nix { };
-    eio_main = callPackage ../development/ocaml-modules/eio/main.nix { };
-    eio_posix = callPackage ../development/ocaml-modules/eio/posix.nix { };
-
-    either = callPackage ../development/ocaml-modules/either { };
-
-    elina = callPackage ../development/ocaml-modules/elina { };
-
-    eliom = callPackage ../development/ocaml-modules/eliom { };
-
-    elpi = callPackage ../development/ocaml-modules/elpi (
-      let ppxlib_0_15 = if lib.versionAtLeast ppxlib.version "0.15"
-        then ppxlib.override { version = "0.15.0"; }
-        else ppxlib; in
+  mkOcamlPackages =
+    ocaml:
+    (lib.makeScope newScope (
+      self:
+      with self;
       {
-        ppx_deriving_0_15 = ppx_deriving.override { ppxlib = ppxlib_0_15; };
-        inherit ppxlib_0_15;
-      }
-    );
-
-    emile = callPackage ../development/ocaml-modules/emile { };
-
-    encore = callPackage ../development/ocaml-modules/encore { };
-
-    eqaf = callPackage ../development/ocaml-modules/eqaf { };
-
-    eqaf-cstruct = callPackage ../development/ocaml-modules/eqaf/cstruct.nix { };
-
-    erm_xml = callPackage ../development/ocaml-modules/erm_xml { };
-
-    erm_xmpp = callPackage ../development/ocaml-modules/erm_xmpp { };
-
-    ethernet = callPackage ../development/ocaml-modules/ethernet { };
-
-    extlib = extlib-1-7-9;
-
-    extlib-1-7-9 = callPackage ../development/ocaml-modules/extlib { };
-
-    extlib-1-7-7 = callPackage ../development/ocaml-modules/extlib/1.7.7.nix { };
-
-    ezjsonm = callPackage ../development/ocaml-modules/ezjsonm { };
-
-    ezjsonm-encoding = callPackage ../development/ocaml-modules/ezjsonm-encoding { };
-
-    ezxmlm = callPackage ../development/ocaml-modules/ezxmlm { };
-
-    ### F ###
-
-    faad = callPackage ../development/ocaml-modules/faad { };
-
-    facile = callPackage ../development/ocaml-modules/facile { };
-
-    faraday = callPackage ../development/ocaml-modules/faraday { };
-
-    faraday-async = callPackage ../development/ocaml-modules/faraday/async.nix { };
-
-    faraday-lwt = callPackage ../development/ocaml-modules/faraday/lwt.nix { };
-
-    faraday-lwt-unix = callPackage ../development/ocaml-modules/faraday/lwt-unix.nix { };
-
-    farfadet = callPackage ../development/ocaml-modules/farfadet { };
-
-    fdkaac = callPackage ../development/ocaml-modules/fdkaac { };
-
-    ff = callPackage ../development/ocaml-modules/ff { };
-    ff-pbt = callPackage ../development/ocaml-modules/ff/pbt.nix { };
-    ff-sig = callPackage ../development/ocaml-modules/ff/sig.nix { };
-
-    ffmpeg = callPackage ../development/ocaml-modules/ffmpeg { };
-    ffmpeg-av = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-av.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) AudioToolbox VideoToolbox;
-    };
-    ffmpeg-avcodec = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avcodec.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) AudioToolbox VideoToolbox;
-    };
-    ffmpeg-avdevice = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avdevice.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) AppKit AudioToolbox AVFoundation Cocoa CoreImage ForceFeedback OpenGL VideoToolbox;
-    };
-    ffmpeg-avfilter = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avfilter.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) AppKit CoreImage OpenGL VideoToolbox;
-    };
-    ffmpeg-avutil = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avutil.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) AudioToolbox VideoToolbox;
-    };
-    ffmpeg-swresample = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-swresample.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) VideoToolbox;
-    };
-    ffmpeg-swscale = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-swscale.nix {
-      inherit (pkgs) ffmpeg;
-      inherit (pkgs.darwin.apple_sdk.frameworks) VideoToolbox;
-    };
-
-    fiber = callPackage ../development/ocaml-modules/fiber { };
-
-    fileutils = callPackage ../development/ocaml-modules/fileutils { };
-
-    findlib = callPackage ../development/tools/ocaml/findlib { };
-
-    fix = callPackage ../development/ocaml-modules/fix { };
-
-    flac = callPackage ../development/ocaml-modules/flac {
-      inherit (pkgs) flac;
-    };
-
-    flex = callPackage ../development/ocaml-modules/flex { };
-
-    fmt = callPackage ../development/ocaml-modules/fmt { };
-
-    fontconfig = callPackage ../development/ocaml-modules/fontconfig {
-      inherit (pkgs) fontconfig;
-    };
-
-    fpath = callPackage ../development/ocaml-modules/fpath { };
-
-    frei0r = callPackage ../development/ocaml-modules/frei0r {
-      inherit (pkgs) frei0r;
-    };
-
-    frontc = callPackage ../development/ocaml-modules/frontc { };
-
-    functoria = callPackage ../development/ocaml-modules/functoria { };
-
-    functoria-runtime = callPackage ../development/ocaml-modules/functoria/runtime.nix { };
-
-    functory = callPackage ../development/ocaml-modules/functory { };
-
-    ### G ###
-
-    gapi-ocaml = callPackage ../development/ocaml-modules/gapi-ocaml { };
-
-    gd4o = throw "ocamlPackages.gd4o is not maintained, use ocamlPackages.gd instead";
-    gd = callPackage ../development/ocaml-modules/gd { inherit (pkgs) gd; };
-
-    gen = callPackage ../development/ocaml-modules/gen { };
-
-    gen_js_api = callPackage ../development/ocaml-modules/gen_js_api { };
-
-    genspio = callPackage ../development/ocaml-modules/genspio { };
-
-    get-activity = callPackage ../development/ocaml-modules/get-activity { };
-
-    get-activity-lib = callPackage ../development/ocaml-modules/get-activity/lib.nix { };
-
-    getopt = callPackage ../development/ocaml-modules/getopt { };
-
-    gettext-camomile = callPackage ../development/ocaml-modules/ocaml-gettext/camomile.nix { };
-
-    gettext-stub = callPackage ../development/ocaml-modules/ocaml-gettext/stub.nix { };
-
-    gg = callPackage ../development/ocaml-modules/gg { };
-
-    git = callPackage ../development/ocaml-modules/git {
-      git-binary = pkgs.git;
-    };
-
-    git-mirage = callPackage ../development/ocaml-modules/git/mirage.nix { };
-
-    git-paf = callPackage ../development/ocaml-modules/git/paf.nix { };
-
-    git-unix = callPackage ../development/ocaml-modules/git/unix.nix {
-      git-binary = pkgs.git;
-    };
-
-    github = callPackage ../development/ocaml-modules/github {  };
-    github-data = callPackage ../development/ocaml-modules/github/data.nix {  };
-    github-jsoo = callPackage ../development/ocaml-modules/github/jsoo.nix {  };
-    github-unix = callPackage ../development/ocaml-modules/github/unix.nix {  };
-
-    gitlab = callPackage ../development/ocaml-modules/gitlab {  };
-    gitlab-jsoo = callPackage ../development/ocaml-modules/gitlab/jsoo.nix {  };
-    gitlab-unix = callPackage ../development/ocaml-modules/gitlab/unix.nix {  };
-
-    gluon = callPackage ../development/ocaml-modules/gluon { };
-
-    gluten = callPackage ../development/ocaml-modules/gluten { };
-    gluten-eio = callPackage ../development/ocaml-modules/gluten/eio.nix { };
-    gluten-lwt = callPackage ../development/ocaml-modules/gluten/lwt.nix { };
-    gluten-lwt-unix = callPackage ../development/ocaml-modules/gluten/lwt-unix.nix { };
-
-    gmap = callPackage ../development/ocaml-modules/gmap { };
-
-    gnuplot = callPackage ../development/ocaml-modules/gnuplot {
-      inherit (pkgs) gnuplot;
-    };
-
-    graphics =
-    if lib.versionOlder "4.09" ocaml.version
-    then callPackage ../development/ocaml-modules/graphics { }
-    else null;
-
-    graphql = callPackage ../development/ocaml-modules/graphql { };
-
-    graphql-cohttp = callPackage ../development/ocaml-modules/graphql/cohttp.nix { };
-
-    graphql-lwt = callPackage ../development/ocaml-modules/graphql/lwt.nix { };
-
-    graphql_parser = callPackage ../development/ocaml-modules/graphql/parser.nix { };
-
-    graphql_ppx = callPackage ../development/ocaml-modules/graphql_ppx { };
-
-    gsl = callPackage ../development/ocaml-modules/gsl {
-      inherit (pkgs) gsl;
-    };
-
-    gstreamer = callPackage ../development/ocaml-modules/gstreamer {
-      inherit (pkgs.darwin.apple_sdk.frameworks) AppKit Foundation;
-    };
-
-    ### H ###
-
-    h2 = callPackage ../development/ocaml-modules/h2 { };
-
-    hack_parallel = callPackage ../development/ocaml-modules/hack_parallel { };
-
-    hacl-star = callPackage ../development/ocaml-modules/hacl-star { };
-    hacl-star-raw = callPackage ../development/ocaml-modules/hacl-star/raw.nix { };
-
-    happy-eyeballs = callPackage ../development/ocaml-modules/happy-eyeballs { };
-
-    happy-eyeballs-lwt = callPackage ../development/ocaml-modules/happy-eyeballs/lwt.nix { };
-
-    happy-eyeballs-mirage = callPackage ../development/ocaml-modules/happy-eyeballs/mirage.nix { };
-
-    hashcons = callPackage ../development/ocaml-modules/hashcons { };
-
-    hex = callPackage ../development/ocaml-modules/hex { };
-
-    hidapi = callPackage ../development/ocaml-modules/hidapi { };
-
-    higlo = callPackage ../development/ocaml-modules/higlo { };
-
-    hkdf = callPackage ../development/ocaml-modules/hkdf { };
-
-    hmap = callPackage ../development/ocaml-modules/hmap { };
-
-    hpack = callPackage ../development/ocaml-modules/hpack { };
-
-    http-mirage-client = callPackage ../development/ocaml-modules/http-mirage-client { };
-
-    httpaf = callPackage ../development/ocaml-modules/httpaf { };
-
-    httpaf-lwt-unix = callPackage ../development/ocaml-modules/httpaf/lwt-unix.nix { };
-
-    hxd = callPackage ../development/ocaml-modules/hxd { };
-
-    ### I ###
-
-    imagelib = callPackage ../development/ocaml-modules/imagelib { };
-
-    index = callPackage ../development/ocaml-modules/index { };
-
-    inifiles = callPackage ../development/ocaml-modules/inifiles { };
-
-    inotify = callPackage ../development/ocaml-modules/inotify { };
-
-    integers = callPackage ../development/ocaml-modules/integers { };
-
-    integers_stubs_js = callPackage ../development/ocaml-modules/integers_stubs_js { };
-
-    iomux = callPackage ../development/ocaml-modules/iomux { };
-
-    io-page = callPackage ../development/ocaml-modules/io-page { };
-
-    ipaddr = callPackage ../development/ocaml-modules/ipaddr { };
-
-    ipaddr-cstruct = callPackage ../development/ocaml-modules/ipaddr/cstruct.nix { };
-
-    ipaddr-sexp = callPackage ../development/ocaml-modules/ipaddr/sexp.nix { };
-
-    iri = callPackage ../development/ocaml-modules/iri { };
-
-    irmin = callPackage ../development/ocaml-modules/irmin { };
-
-    irmin-chunk = callPackage ../development/ocaml-modules/irmin/chunk.nix { };
-
-    irmin-containers = callPackage ../development/ocaml-modules/irmin/containers.nix { };
-
-    irmin-fs = callPackage ../development/ocaml-modules/irmin/fs.nix { };
-
-    irmin-git = callPackage ../development/ocaml-modules/irmin/git.nix { };
-
-    irmin-graphql = callPackage ../development/ocaml-modules/irmin/graphql.nix { };
-
-    irmin-mirage = callPackage ../development/ocaml-modules/irmin/mirage.nix { };
-
-    irmin-mirage-git = callPackage ../development/ocaml-modules/irmin/mirage-git.nix { };
-
-    irmin-mirage-graphql = callPackage ../development/ocaml-modules/irmin/mirage-graphql.nix { };
-
-    irmin-pack = callPackage ../development/ocaml-modules/irmin/pack.nix { };
-
-    irmin-test = callPackage ../development/ocaml-modules/irmin/test.nix { };
-
-    irmin-tezos = callPackage ../development/ocaml-modules/irmin/tezos.nix { };
-
-    irmin-watcher = callPackage ../development/ocaml-modules/irmin-watcher { };
-
-    iso8601 = callPackage ../development/ocaml-modules/iso8601 { };
-
-    iter = callPackage ../development/ocaml-modules/iter { };
-
-    ### J ###
-
-    # Jane Street
-    janePackage =
-      if lib.versionOlder "5.1" ocaml.version
-      then callPackage ../development/ocaml-modules/janestreet/janePackage_0_17.nix {}
-      else if lib.versionOlder "4.13.1" ocaml.version
-      then callPackage ../development/ocaml-modules/janestreet/janePackage_0_16.nix {}
-      else if lib.versionOlder "4.10.2" ocaml.version
-      then callPackage ../development/ocaml-modules/janestreet/janePackage_0_15.nix {}
-      else if lib.versionOlder "4.08" ocaml.version
-      then callPackage ../development/ocaml-modules/janestreet/janePackage_0_14.nix {}
-      else if lib.versionOlder "4.07" ocaml.version
-      then callPackage ../development/ocaml-modules/janestreet/janePackage_0_12.nix {}
-      else null;
-
-    janeStreet =
-      if lib.versionOlder "5.1" ocaml.version
-      then import ../development/ocaml-modules/janestreet/0.17.nix
-         {
-           inherit self;
-           inherit (pkgs) bash fzf lib openssl zstd;
-         }
-      else if lib.versionOlder "4.13.1" ocaml.version
-      then import ../development/ocaml-modules/janestreet/0.16.nix {
-        inherit self;
-        inherit (pkgs) bash fetchpatch fzf lib openssl zstd krb5;
-      }
-      else if lib.versionOlder "4.10.2" ocaml.version
-      then import ../development/ocaml-modules/janestreet/0.15.nix {
-        inherit self ocaml;
-        inherit (pkgs) bash fetchpatch fzf lib openssl zstd;
-      }
-      else if lib.versionOlder "4.08" ocaml.version
-      then import ../development/ocaml-modules/janestreet/0.14.nix {
-        inherit self;
-        inherit (pkgs) fetchpatch lib openssl zstd;
-      }
-      else if lib.versionOlder "4.07" ocaml.version
-      then import ../development/ocaml-modules/janestreet/0.12.nix {
-        self = self // {
-          ppxlib = ppxlib.override { version = "0.8.1"; };
-        };
-        inherit (pkgs) openssl;
-      }
-      else import ../development/ocaml-modules/janestreet {
-      };
-
-    janeStreet_0_15 = (lib.makeScope self.newScope (self': with self'; {
-
-      # ocamlPackages that janestreet v0.15 packages depend on.
-      jsDeps = let
-        uri-sexp = self.uri-sexp.override { inherit (self') ppx_sexp_conv sexplib0; };
-        cohttp = self.cohttp.override {
-          inherit (self') ppx_sexp_conv;
-          inherit uri-sexp;
-        };
-        ipaddr-sexp = self.ipaddr-sexp.override { inherit (self') ppx_sexp_conv; };
-        conduit = self.conduit.override {
-          inherit (self') ppx_sexp_conv sexplib;
-          inherit ipaddr-sexp;
-        };
-        conduit-async = self.conduit-async.override {
-          inherit (self') async ppx_sexp_conv ppx_here core sexplib async_ssl;
-          inherit conduit ipaddr-sexp;
-        };
-      in {
-        inherit (self) dune-configurator alcotest re num octavius uutf ounit ctypes ctypes-foreign;
-        ppxlib = self.ppxlib.override { inherit (self') stdio; };
-        cohttp-async = self.cohttp-async.override {
-          inherit (self') ppx_sexp_conv base async async_kernel async_unix core_unix sexplib0 core;
-          inherit uri-sexp cohttp conduit-async;
-        };
-        janePackage = callPackage ../development/ocaml-modules/janestreet/janePackage_0_15.nix { };
-      };
-
-      janeStreet = import ../development/ocaml-modules/janestreet/0.15.nix {
-        self = self' // jsDeps;
         inherit ocaml;
-        inherit (pkgs) bash fetchpatch fzf lib openssl zstd;
-      };
 
-      # Packages that are not part of janestreet libraries, but still depend
-      # on v0.15 are kept in this scope, too.
+        ### A ###
+        aches = callPackage ../development/ocaml-modules/aches { };
+        aches-lwt = callPackage ../development/ocaml-modules/aches/lwt.nix { };
 
-      bap = let
-        ppxlib = jsDeps.ppxlib;
-        lwt_ppx = self.lwt_ppx.override { inherit ppxlib; };
-        sedlex = self.sedlex.override { inherit ppxlib ppx_expect; };
-        in callPackage ../development/ocaml-modules/bap {
-          inherit (pkgs.llvmPackages_14) llvm;
-          ezjsonm = self.ezjsonm.override { inherit sexplib0; };
-          ppx_bitstring = self.ppx_bitstring.override { inherit ppxlib; };
-          ocurl = self.ocurl.override { inherit lwt_ppx; };
-          piqi = self.piqi.override { inherit sedlex; };
-          piqi-ocaml = self.piqi-ocaml.override { inherit piqi; };
+        afl-persistent = callPackage ../development/ocaml-modules/afl-persistent { };
+
+        aeneas = callPackage ../development/ocaml-modules/aeneas { };
+
+        alcobar = callPackage ../development/ocaml-modules/alcobar { };
+
+        alcotest = callPackage ../development/ocaml-modules/alcotest { };
+
+        alcotest-lwt = callPackage ../development/ocaml-modules/alcotest/lwt.nix { };
+
+        alcotest-mirage = callPackage ../development/ocaml-modules/alcotest/mirage.nix { };
+
+        algaeff = callPackage ../development/ocaml-modules/algaeff { };
+
+        alsa = callPackage ../development/ocaml-modules/alsa { };
+
+        ancient = callPackage ../development/ocaml-modules/ancient { };
+
+        amqp-client = callPackage ../development/ocaml-modules/amqp-client { };
+
+        amqp-client-async = callPackage ../development/ocaml-modules/amqp-client/async.nix { };
+
+        amqp-client-lwt = callPackage ../development/ocaml-modules/amqp-client/lwt.nix { };
+
+        angstrom = callPackage ../development/ocaml-modules/angstrom { };
+
+        angstrom-async = callPackage ../development/ocaml-modules/angstrom-async { };
+
+        angstrom-lwt-unix = callPackage ../development/ocaml-modules/angstrom-lwt-unix { };
+
+        angstrom-unix = callPackage ../development/ocaml-modules/angstrom-unix { };
+
+        ansi = callPackage ../development/ocaml-modules/ansi { };
+
+        ansiterminal = callPackage ../development/ocaml-modules/ansiterminal { };
+
+        ao = callPackage ../development/ocaml-modules/ao { };
+
+        apron = callPackage ../development/ocaml-modules/apron {
+          inherit (pkgs) flint;
         };
 
-      biocaml = let
-        angstrom = self.angstrom.override { inherit ppx_let; };
-      in callPackage ../development/ocaml-modules/biocaml {
-        uri = self.uri.override { inherit angstrom; };
-        cfstream = self.cfstream.override { inherit core_kernel; };
-      };
+        apronext = callPackage ../development/ocaml-modules/apronext { };
 
-      ppx_bap = callPackage ../development/ocaml-modules/ppx_bap { };
-    })).overrideScope liftJaneStreet;
+        argon2 = callPackage ../development/ocaml-modules/argon2 { };
 
-    javalib = callPackage ../development/ocaml-modules/javalib { };
+        arg-complete = callPackage ../development/ocaml-modules/arg-complete { };
 
-    jingoo = callPackage ../development/ocaml-modules/jingoo { };
+        arp = callPackage ../development/ocaml-modules/arp { };
 
-    js_of_ocaml = callPackage ../development/tools/ocaml/js_of_ocaml { };
+        asai = callPackage ../development/ocaml-modules/asai { };
 
-    js_of_ocaml-compiler = callPackage ../development/tools/ocaml/js_of_ocaml/compiler.nix {};
+        asetmap = callPackage ../development/ocaml-modules/asetmap { };
 
-    js_of_ocaml-lwt = callPackage ../development/tools/ocaml/js_of_ocaml/lwt.nix {};
+        asn1-combinators = callPackage ../development/ocaml-modules/asn1-combinators { };
 
-    js_of_ocaml-ocamlbuild = callPackage ../development/tools/ocaml/js_of_ocaml/ocamlbuild.nix {};
+        astring = callPackage ../development/ocaml-modules/astring { };
 
-    js_of_ocaml-ppx = callPackage ../development/tools/ocaml/js_of_ocaml/ppx.nix {};
+        atd = callPackage ../development/ocaml-modules/atd { };
 
-    js_of_ocaml-ppx_deriving_json = callPackage ../development/tools/ocaml/js_of_ocaml/ppx_deriving_json.nix { };
+        atd-jsonlike = callPackage ../development/ocaml-modules/atd/jsonlike.nix { };
 
-    js_of_ocaml-toplevel = callPackage ../development/tools/ocaml/js_of_ocaml/toplevel.nix {};
+        atd-yamlx = callPackage ../development/ocaml-modules/atd/yamlx.nix { };
 
-    js_of_ocaml-tyxml = callPackage ../development/tools/ocaml/js_of_ocaml/tyxml.nix {};
+        atdgen = callPackage ../development/ocaml-modules/atdgen { };
 
-    json-data-encoding = callPackage ../development/ocaml-modules/json-data-encoding { };
+        atdgen-codec-runtime = callPackage ../development/ocaml-modules/atdgen/codec-runtime.nix { };
 
-    json-data-encoding-bson = callPackage ../development/ocaml-modules/json-data-encoding/bson.nix { };
+        atdgen-runtime = callPackage ../development/ocaml-modules/atdgen/runtime.nix { };
 
-    jsonm = callPackage ../development/ocaml-modules/jsonm { };
+        atdml = callPackage ../development/ocaml-modules/atdml { };
 
-    jsonrpc = callPackage ../development/ocaml-modules/ocaml-lsp/jsonrpc.nix { };
+        augeas = callPackage ../development/ocaml-modules/augeas {
+          inherit (pkgs) augeas;
+        };
 
-    junit = callPackage ../development/ocaml-modules/junit { };
-    junit_alcotest = callPackage ../development/ocaml-modules/junit/alcotest.nix { };
-    junit_ounit = callPackage ../development/ocaml-modules/junit/ounit.nix { };
+        autofonce = callPackage ../development/ocaml-modules/autofonce { };
 
-    jwto = callPackage ../development/ocaml-modules/jwto { };
+        awa = callPackage ../development/ocaml-modules/awa { };
 
-    ### K ###
+        awa-mirage = callPackage ../development/ocaml-modules/awa/mirage.nix { };
 
-    kafka = callPackage ../development/ocaml-modules/kafka { };
+        ### B ###
 
-    kafka_lwt = callPackage ../development/ocaml-modules/kafka/lwt.nix { };
+        b0 = callPackage ../development/ocaml-modules/b0 { };
 
-    kcas = callPackage ../development/ocaml-modules/kcas { };
+        backoff = callPackage ../development/ocaml-modules/backoff { };
 
-    ke = callPackage ../development/ocaml-modules/ke { };
+        bap = callPackage ../development/ocaml-modules/bap {
+          cmdliner = cmdliner_1;
+          inherit (pkgs.llvmPackages) llvm;
+        };
 
-    kicadsch = callPackage ../development/ocaml-modules/kicadsch { };
+        base32 = callPackage ../development/ocaml-modules/base32 { };
 
-    kqueue = callPackage ../development/ocaml-modules/kqueue { };
+        base64 = callPackage ../development/ocaml-modules/base64 { };
 
-    ### L ###
+        batteries = callPackage ../development/ocaml-modules/batteries { };
 
-    lablgl = callPackage ../development/ocaml-modules/lablgl { };
+        bdd = callPackage ../development/ocaml-modules/bdd { };
 
-    lablgtk = callPackage ../development/ocaml-modules/lablgtk {
-      inherit (pkgs.gnome2) libgnomecanvas gtksourceview;
-    };
+        benchmark = callPackage ../development/ocaml-modules/benchmark { };
 
-    lablgtk-extras =
-      if lib.versionOlder "4.02" ocaml.version
-      then callPackage ../development/ocaml-modules/lablgtk-extras { }
-      else callPackage ../development/ocaml-modules/lablgtk-extras/1.4.nix { };
+        bencode = callPackage ../development/ocaml-modules/bencode { };
 
-    lablgtk3 = callPackage ../development/ocaml-modules/lablgtk3 { };
+        bheap = callPackage ../development/ocaml-modules/bheap { };
 
-    lablgtk3-gtkspell3 = callPackage ../development/ocaml-modules/lablgtk3/gtkspell3.nix { };
+        bigarray-compat = callPackage ../development/ocaml-modules/bigarray-compat { };
 
-    lablgtk3-rsvg2 = callPackage ../development/ocaml-modules/lablgtk3/rsvg2.nix { };
+        bigarray-overlap = callPackage ../development/ocaml-modules/bigarray-overlap { };
 
-    lablgtk3-sourceview3 = callPackage ../development/ocaml-modules/lablgtk3/sourceview3.nix { };
+        bigstring = callPackage ../development/ocaml-modules/bigstring { };
 
-    labltk = callPackage ../development/ocaml-modules/labltk {
-      inherit (pkgs.darwin.apple_sdk.frameworks) Cocoa;
-    };
+        bigstringaf = callPackage ../development/ocaml-modules/bigstringaf { };
 
-    lacaml = callPackage ../development/ocaml-modules/lacaml { };
+        bindlib = callPackage ../development/ocaml-modules/bindlib { };
 
-    ladspa = callPackage ../development/ocaml-modules/ladspa { };
+        biniou = callPackage ../development/ocaml-modules/biniou { };
 
-    lambda-term = callPackage ../development/ocaml-modules/lambda-term { };
+        binning = callPackage ../development/ocaml-modules/binning { };
 
-    lambdapi = callPackage ../development/ocaml-modules/lambdapi {
-      why3 = pkgs.why3.override { ocamlPackages = self; };
-    };
+        biotk = callPackage ../development/ocaml-modules/biotk { };
 
-    lambdasoup = callPackage ../development/ocaml-modules/lambdasoup { };
+        bisect_ppx = callPackage ../development/ocaml-modules/bisect_ppx {
+          cmdliner = cmdliner_1;
+        };
 
-    lame = callPackage ../development/ocaml-modules/lame {
-      inherit (pkgs) lame;
-    };
+        bistro = callPackage ../development/ocaml-modules/bistro { };
 
-    landmarks = callPackage ../development/ocaml-modules/landmarks { };
+        bitstring = callPackage ../development/ocaml-modules/bitstring { };
 
-    landmarks-ppx = callPackage ../development/ocaml-modules/landmarks-ppx { };
+        bitv = callPackage ../development/ocaml-modules/bitv { };
 
-    lastfm = callPackage ../development/ocaml-modules/lastfm { };
+        bitwuzla-cxx = callPackage ../development/ocaml-modules/bitwuzla-cxx { };
 
-    lem = callPackage ../development/ocaml-modules/lem { };
+        bjack = callPackage ../development/ocaml-modules/bjack { };
 
-    lens = callPackage ../development/ocaml-modules/lens { };
+        bls12-381 = callPackage ../development/ocaml-modules/bls12-381 { };
+        bls12-381-gen = callPackage ../development/ocaml-modules/bls12-381/gen.nix { };
 
-    letsencrypt = callPackage ../development/ocaml-modules/letsencrypt { };
+        bls12-381-signature = callPackage ../development/ocaml-modules/bls12-381-signature { };
 
-    letsencrypt-app = callPackage ../development/ocaml-modules/letsencrypt/app.nix { };
+        bos = callPackage ../development/ocaml-modules/bos { };
 
-    letsencrypt-dns = callPackage ../development/ocaml-modules/letsencrypt/dns.nix { };
+        brisk-reconciler = callPackage ../development/ocaml-modules/brisk-reconciler { };
 
-    letsencrypt-mirage = callPackage ../development/ocaml-modules/letsencrypt/mirage.nix { };
+        brr = callPackage ../development/ocaml-modules/brr { };
 
-    libc = callPackage ../development/ocaml-modules/libc { };
+        bstr = callPackage ../development/ocaml-modules/bstr { };
 
-    lilv = callPackage ../development/ocaml-modules/lilv {
-      inherit (pkgs) lilv;
-    };
+        bwd = callPackage ../development/ocaml-modules/bwd { };
 
-    linenoise = callPackage ../development/ocaml-modules/linenoise { };
+        bytesrw = callPackage ../development/ocaml-modules/bytesrw { };
 
-    linksem = callPackage ../development/ocaml-modules/linksem { };
+        bytestring = callPackage ../development/ocaml-modules/bytestring { };
 
-    linol = callPackage ../development/ocaml-modules/linol { };
+        bz2 = callPackage ../development/ocaml-modules/bz2 { };
 
-    linol-lwt = callPackage ../development/ocaml-modules/linol/lwt.nix { };
+        ### C ###
 
-    llvm = callPackage ../development/ocaml-modules/llvm {
-      libllvm = pkgs.llvmPackages.libllvm;
-    };
+        ca-certs = callPackage ../development/ocaml-modules/ca-certs { };
 
-    lo = callPackage ../development/ocaml-modules/lo { };
+        ca-certs-nss = callPackage ../development/ocaml-modules/ca-certs-nss { };
 
-    logs = callPackage ../development/ocaml-modules/logs { };
+        cachet = callPackage ../development/ocaml-modules/cachet { };
 
-    lru = callPackage ../development/ocaml-modules/lru { };
+        cachet-lwt = callPackage ../development/ocaml-modules/cachet/lwt.nix { };
 
-    lsp = callPackage ../development/ocaml-modules/ocaml-lsp/lsp.nix { };
+        cairo2 = callPackage ../development/ocaml-modules/cairo2 { };
 
-    lua-ml = callPackage ../development/ocaml-modules/lua-ml { };
+        calendar = callPackage ../development/ocaml-modules/calendar { };
 
-    lun = callPackage ../development/ocaml-modules/lun { };
+        callipyge = callPackage ../development/ocaml-modules/callipyge { };
 
-    lustre-v6 = callPackage ../development/ocaml-modules/lustre-v6 { };
+        camlgpc = callPackage ../development/ocaml-modules/camlgpc { };
 
-    lutils = callPackage ../development/ocaml-modules/lutils { };
+        camlidl = callPackage ../development/tools/ocaml/camlidl { };
 
-    luv = callPackage ../development/ocaml-modules/luv {
-      inherit (pkgs) file;
-    };
+        camlimages = callPackage ../development/ocaml-modules/camlimages { };
 
-    lwd = callPackage ../development/ocaml-modules/lwd { };
+        camlp-streams = callPackage ../development/ocaml-modules/camlp-streams { };
 
-    lwt = callPackage ../development/ocaml-modules/lwt { };
+        camlp4 = callPackage ../development/tools/ocaml/camlp4 { };
 
-    lwt-canceler = callPackage ../development/ocaml-modules/lwt-canceler { };
+        camlp5 = callPackage ../development/tools/ocaml/camlp5 { };
 
-    lwt_camlp4 = callPackage ../development/ocaml-modules/lwt/camlp4.nix { };
+        # Compatibility alias
+        camlp5_strict = camlp5;
 
-    lwt-dllist = callPackage ../development/ocaml-modules/lwt-dllist { };
+        camlpdf = callPackage ../development/ocaml-modules/camlpdf { };
 
-    lwt-exit = callPackage ../development/ocaml-modules/lwt-exit { };
+        camlzip = callPackage ../development/ocaml-modules/camlzip { };
 
-    lwt_log = callPackage ../development/ocaml-modules/lwt_log { };
+        camomile = callPackage ../development/ocaml-modules/camomile { };
 
-    lwt_ppx = callPackage ../development/ocaml-modules/lwt/ppx.nix { };
+        capnp = callPackage ../development/ocaml-modules/capnp { };
 
-    lwt_react = callPackage ../development/ocaml-modules/lwt_react { };
+        capnp-rpc = callPackage ../development/ocaml-modules/capnp-rpc { };
 
-    lwt_ssl = callPackage ../development/ocaml-modules/lwt_ssl { };
+        capnp-rpc-net = callPackage ../development/ocaml-modules/capnp-rpc/net.nix { };
 
-    lwt-watcher = callPackage ../development/ocaml-modules/lwt-watcher { };
+        capnp-rpc-unix = callPackage ../development/ocaml-modules/capnp-rpc/unix.nix { };
 
-    ### M ###
+        caqti = callPackage ../development/ocaml-modules/caqti { };
 
-    macaddr = callPackage ../development/ocaml-modules/macaddr { };
+        caqti-async = callPackage ../development/ocaml-modules/caqti/async.nix { };
 
-    macaddr-cstruct = callPackage ../development/ocaml-modules/macaddr/cstruct.nix { };
+        caqti-driver-mariadb = callPackage ../development/ocaml-modules/caqti/driver-mariadb.nix { };
 
-    macaddr-sexp = callPackage ../development/ocaml-modules/macaddr/sexp.nix { };
+        caqti-driver-postgresql = callPackage ../development/ocaml-modules/caqti/driver-postgresql.nix { };
 
-    mad = callPackage ../development/ocaml-modules/mad { };
+        caqti-driver-sqlite3 = callPackage ../development/ocaml-modules/caqti/driver-sqlite3.nix { };
 
-    magic = callPackage ../development/ocaml-modules/magic { };
+        caqti-dynload = callPackage ../development/ocaml-modules/caqti/dynload.nix { };
 
-    magic-mime = callPackage ../development/ocaml-modules/magic-mime { };
+        caqti-eio = callPackage ../development/ocaml-modules/caqti/eio.nix { };
 
-    magic-trace = callPackage ../development/ocaml-modules/magic-trace { };
+        caqti-lwt = callPackage ../development/ocaml-modules/caqti/lwt.nix { };
 
-    mariadb = callPackage ../development/ocaml-modules/mariadb {
-      inherit (pkgs) mariadb;
-    };
+        caqti-miou = callPackage ../development/ocaml-modules/caqti/miou.nix { };
 
-    markup = callPackage ../development/ocaml-modules/markup { };
+        caqti-type-calendar = callPackage ../development/ocaml-modules/caqti/type-calendar.nix { };
 
-    mccs = callPackage ../development/ocaml-modules/mccs { };
+        carton = callPackage ../development/ocaml-modules/carton {
+          cmdliner = cmdliner_1;
+        };
 
-    mdx = callPackage ../development/ocaml-modules/mdx {
-      logs = logs.override { jsooSupport = false; lwtSupport = false; };
-    };
+        carton-git = callPackage ../development/ocaml-modules/carton/git.nix { };
 
-    mec = callPackage ../development/ocaml-modules/mec { };
+        carton-lwt = callPackage ../development/ocaml-modules/carton/lwt.nix {
+          git-binary = pkgs.git;
+        };
 
-    memprof-limits = callPackage ../development/ocaml-modules/memprof-limits { };
+        cascade = callPackage ../development/ocaml-modules/cascade { };
 
-    memtrace = callPackage ../development/ocaml-modules/memtrace { };
+        cbor = callPackage ../development/ocaml-modules/cbor { };
 
-    menhir = callPackage ../development/ocaml-modules/menhir { };
+        cborl = callPackage ../development/ocaml-modules/cborl { };
 
-    menhirLib = callPackage ../development/ocaml-modules/menhir/lib.nix { };
+        cfstream = callPackage ../development/ocaml-modules/cfstream { };
 
-    menhirSdk = callPackage ../development/ocaml-modules/menhir/sdk.nix { };
+        checkseum = callPackage ../development/ocaml-modules/checkseum { };
 
-    merlin =
-      if lib.versionAtLeast ocaml.version "4.12"
-      then callPackage ../development/tools/ocaml/merlin/4.x.nix { }
-      else callPackage ../development/tools/ocaml/merlin { };
+        charon = callPackage ../development/ocaml-modules/charon { };
 
-    merlin-extend = callPackage ../development/ocaml-modules/merlin-extend { };
+        charrua = callPackage ../development/ocaml-modules/charrua { };
 
-    merlin-lib = callPackage ../development/tools/ocaml/merlin/lib.nix { };
+        charrua-server = callPackage ../development/ocaml-modules/charrua/server.nix { };
 
-    metadata = callPackage ../development/ocaml-modules/metadata { };
+        chrome-trace = callPackage ../development/ocaml-modules/chrome-trace { };
 
-    metrics = callPackage ../development/ocaml-modules/metrics { };
+        clap = callPackage ../development/ocaml-modules/clap { };
 
-    metrics-influx = callPackage ../development/ocaml-modules/metrics/influx.nix { };
+        class_group_vdf = callPackage ../development/ocaml-modules/class_group_vdf { };
 
-    metrics-lwt = callPackage ../development/ocaml-modules/metrics/lwt.nix { };
+        cmarkit = callPackage ../development/ocaml-modules/cmarkit { };
 
-    metrics-rusage = callPackage ../development/ocaml-modules/metrics/rusage.nix { };
+        cmdliner = callPackage ../development/ocaml-modules/cmdliner { };
 
-    metrics-unix = callPackage ../development/ocaml-modules/metrics/unix.nix {
-      inherit (pkgs) gnuplot;
-    };
+        cmdliner-stdlib = callPackage ../development/ocaml-modules/cmdliner-stdlib { };
 
-    mew = callPackage ../development/ocaml-modules/mew { };
+        cmdliner_1_0 = cmdliner.override { version = "1.0.4"; };
 
-    mew_vi = callPackage ../development/ocaml-modules/mew_vi { };
+        cmdliner_1 = cmdliner.override { version = "1.3.0"; };
 
-    mezzo = callPackage ../development/compilers/mezzo { };
+        cmon = callPackage ../development/ocaml-modules/cmon { };
 
-    middleware = callPackage ../development/ocaml-modules/middleware { };
+        cohttp = callPackage ../development/ocaml-modules/cohttp { };
 
-    mimic = callPackage ../development/ocaml-modules/mimic { };
+        cohttp_5_3 = cohttp.overrideAttrs (_: {
+          version = "5.3.1";
+          __intentionallyOverridingVersion = true;
+        });
 
-    mimic-happy-eyeballs = callPackage ../development/ocaml-modules/mimic/happy-eyeballs.nix { };
+        cohttp-async = callPackage ../development/ocaml-modules/cohttp/async.nix { };
 
-    minisat = callPackage ../development/ocaml-modules/minisat { };
+        cohttp-async_5_3 = cohttp-async.override { cohttp = cohttp_5_3; };
 
-    minttea = callPackage ../development/ocaml-modules/minttea { };
+        cohttp-eio = callPackage ../development/ocaml-modules/cohttp/eio.nix { };
 
-    miou = callPackage ../development/ocaml-modules/miou { };
+        cohttp-lwt = callPackage ../development/ocaml-modules/cohttp/lwt.nix { };
 
-    mirage = callPackage ../development/ocaml-modules/mirage { };
+        cohttp-lwt_5_3 = cohttp-lwt.override { cohttp = cohttp_5_3; };
 
-    mirage-block = callPackage ../development/ocaml-modules/mirage-block { };
+        cohttp-lwt-jsoo = callPackage ../development/ocaml-modules/cohttp/lwt-jsoo.nix { };
 
-    mirage-block-combinators = callPackage ../development/ocaml-modules/mirage-block/combinators.nix { };
+        cohttp-lwt-unix = callPackage ../development/ocaml-modules/cohttp/lwt-unix.nix { };
 
-    mirage-block-ramdisk = callPackage ../development/ocaml-modules/mirage-block-ramdisk { };
+        cohttp-server-lwt-unix = callPackage ../development/ocaml-modules/cohttp/server-lwt-unix.nix { };
 
-    mirage-block-unix = callPackage ../development/ocaml-modules/mirage-block-unix { };
+        cohttp-top = callPackage ../development/ocaml-modules/cohttp/top.nix { };
 
-    mirage-bootvar-unix = callPackage ../development/ocaml-modules/mirage-bootvar-unix { };
+        coin = callPackage ../development/ocaml-modules/coin { };
 
-    mirage-bootvar-xen = callPackage ../development/ocaml-modules/mirage-bootvar-xen { };
+        colombe = callPackage ../development/ocaml-modules/colombe { };
 
-    mirage-clock = callPackage ../development/ocaml-modules/mirage-clock { };
+        color = callPackage ../development/ocaml-modules/color { };
 
-    mirage-clock-solo5 = callPackage ../development/ocaml-modules/mirage-clock/solo5.nix { };
+        colors = callPackage ../development/ocaml-modules/colors { };
 
-    mirage-clock-unix = callPackage ../development/ocaml-modules/mirage-clock/unix.nix { };
+        conan = callPackage ../development/ocaml-modules/conan { };
 
-    mirage-console = callPackage ../development/ocaml-modules/mirage-console { };
+        conan-cli = callPackage ../development/ocaml-modules/conan/cli.nix { };
 
-    mirage-crypto = callPackage ../development/ocaml-modules/mirage-crypto { };
+        conan-database = callPackage ../development/ocaml-modules/conan/database.nix { };
 
-    mirage-crypto-ec = callPackage ../development/ocaml-modules/mirage-crypto/ec.nix { };
+        conan-lwt = callPackage ../development/ocaml-modules/conan/lwt.nix { };
 
-    mirage-crypto-pk = callPackage ../development/ocaml-modules/mirage-crypto/pk.nix { };
+        conan-unix = callPackage ../development/ocaml-modules/conan/unix.nix { };
 
-    mirage-crypto-rng = callPackage ../development/ocaml-modules/mirage-crypto/rng.nix { };
+        conduit = callPackage ../development/ocaml-modules/conduit { };
 
-    mirage-crypto-rng-async = callPackage ../development/ocaml-modules/mirage-crypto/rng-async.nix { };
+        conduit-async = callPackage ../development/ocaml-modules/conduit/async.nix { };
 
-    mirage-crypto-rng-lwt = callPackage ../development/ocaml-modules/mirage-crypto/rng-lwt.nix { };
+        conduit-lwt = callPackage ../development/ocaml-modules/conduit/lwt.nix { };
 
-    mirage-crypto-rng-mirage = callPackage ../development/ocaml-modules/mirage-crypto/rng-mirage.nix { };
+        conduit-lwt-unix = callPackage ../development/ocaml-modules/conduit/lwt-unix.nix { };
 
-    mirage-device = callPackage ../development/ocaml-modules/mirage-device { };
+        conduit-mirage = callPackage ../development/ocaml-modules/conduit/mirage.nix { };
 
-    mirage-flow = callPackage ../development/ocaml-modules/mirage-flow { };
+        config = callPackage ../development/ocaml-modules/config { };
 
-    mirage-flow-combinators = callPackage ../development/ocaml-modules/mirage-flow/combinators.nix { };
+        config-file = callPackage ../development/ocaml-modules/config-file { };
 
-    mirage-flow-unix = callPackage ../development/ocaml-modules/mirage-flow/unix.nix { };
+        console = callPackage ../development/ocaml-modules/console { };
 
-    mirage-kv = callPackage ../development/ocaml-modules/mirage-kv { };
+        console-eio = callPackage ../development/ocaml-modules/console/eio.nix { };
 
-    mirage-logs = callPackage ../development/ocaml-modules/mirage-logs { };
+        containers = callPackage ../development/ocaml-modules/containers { };
 
-    mirage-nat = callPackage ../development/ocaml-modules/mirage-nat { };
+        containers-data = callPackage ../development/ocaml-modules/containers/data.nix { };
 
-    mirage-net = callPackage ../development/ocaml-modules/mirage-net { };
+        cooltt = callPackage ../development/ocaml-modules/cooltt { };
 
-    mirage-net-xen = callPackage ../development/ocaml-modules/mirage-net-xen { };
+        cow = callPackage ../development/ocaml-modules/cow { };
 
-    mirage-profile = callPackage ../development/ocaml-modules/mirage-profile { };
+        cpdf = callPackage ../development/ocaml-modules/cpdf { };
 
-    mirage-protocols = callPackage ../development/ocaml-modules/mirage-protocols { };
+        cppo = callPackage ../development/tools/ocaml/cppo { };
 
-    mirage-random = callPackage ../development/ocaml-modules/mirage-random { };
+        cppo_ocamlbuild = callPackage ../development/tools/ocaml/cppo/ocamlbuild.nix { };
 
-    mirage-random-test = callPackage ../development/ocaml-modules/mirage-random-test { };
+        cpu = callPackage ../development/ocaml-modules/cpu { };
 
-    mirage-runtime = callPackage ../development/ocaml-modules/mirage/runtime.nix { };
+        cpuid = callPackage ../development/ocaml-modules/cpuid { };
 
-    mirage-time = callPackage ../development/ocaml-modules/mirage-time { };
+        crowbar = callPackage ../development/ocaml-modules/crowbar { };
 
-    mirage-time-unix = callPackage ../development/ocaml-modules/mirage-time/unix.nix { };
+        crunch = callPackage ../development/tools/ocaml/crunch { };
 
-    mirage-unix = callPackage ../development/ocaml-modules/mirage-unix { };
+        cry = callPackage ../development/ocaml-modules/cry { };
 
-    mirage-xen = callPackage ../development/ocaml-modules/mirage-xen { };
+        cryptokit = callPackage ../development/ocaml-modules/cryptokit { };
 
-    mirage-vnetif = callPackage ../development/ocaml-modules/mirage-vnetif { };
+        csexp = callPackage ../development/ocaml-modules/csexp { };
 
-    mldoc =  callPackage ../development/ocaml-modules/mldoc { };
+        cstruct = callPackage ../development/ocaml-modules/cstruct { };
 
-    mlgmpidl =  callPackage ../development/ocaml-modules/mlgmpidl { };
+        cstruct-async = callPackage ../development/ocaml-modules/cstruct/async.nix { };
 
-    mm = callPackage ../development/ocaml-modules/mm { };
+        cstruct-lwt = callPackage ../development/ocaml-modules/cstruct/lwt.nix { };
 
-    mmap =  callPackage ../development/ocaml-modules/mmap { };
+        cstruct-sexp = callPackage ../development/ocaml-modules/cstruct/sexp.nix { };
 
-    mopsa = callPackage ../development/ocaml-modules/mopsa { };
+        cstruct-unix = callPackage ../development/ocaml-modules/cstruct/unix.nix { };
 
-    morbig = callPackage ../development/ocaml-modules/morbig { };
+        csv = callPackage ../development/ocaml-modules/csv { };
 
-    mparser =  callPackage ../development/ocaml-modules/mparser { };
+        csv-lwt = callPackage ../development/ocaml-modules/csv/lwt.nix { };
 
-    mparser-pcre =  callPackage ../development/ocaml-modules/mparser/pcre.nix { };
+        ctypes = callPackage ../development/ocaml-modules/ctypes { };
 
-    msgpck = callPackage ../development/ocaml-modules/msgpck { };
+        ctypes-foreign = callPackage ../development/ocaml-modules/ctypes/foreign.nix { };
 
-    mrmime = callPackage ../development/ocaml-modules/mrmime { };
+        cudd = callPackage ../development/ocaml-modules/cudd { };
 
-    msat = callPackage ../development/ocaml-modules/msat { };
+        cudf = callPackage ../development/ocaml-modules/cudf { };
 
-    mtime =  callPackage ../development/ocaml-modules/mtime { };
+        curl = callPackage ../development/ocaml-modules/curl { inherit (pkgs) curl; };
+        curl_lwt = callPackage ../development/ocaml-modules/curl/lwt.nix { };
 
-    multicore-bench =  callPackage ../development/ocaml-modules/multicore-bench { };
+        curly = callPackage ../development/ocaml-modules/curly {
+          inherit (pkgs) curl;
+        };
 
-    multicore-magic =  callPackage ../development/ocaml-modules/multicore-magic { };
+        curses = callPackage ../development/ocaml-modules/curses { };
 
-    multipart-form-data =  callPackage ../development/ocaml-modules/multipart-form-data { };
+        ### D ###
 
-    mustache =  callPackage ../development/ocaml-modules/mustache { };
+        dap = callPackage ../development/ocaml-modules/dap { };
 
-    ### N ###
+        data-encoding = callPackage ../development/ocaml-modules/data-encoding { };
 
-    netchannel = callPackage ../development/ocaml-modules/netchannel { };
+        dates_calc = callPackage ../development/ocaml-modules/dates_calc { };
 
-    ninja_utils = callPackage ../development/ocaml-modules/ninja_utils { };
+        dbf = callPackage ../development/ocaml-modules/dbf { };
 
-    nonstd =  callPackage ../development/ocaml-modules/nonstd { };
+        decoders = callPackage ../development/ocaml-modules/decoders { };
 
-    note = callPackage ../development/ocaml-modules/note { };
+        decoders-bencode = callPackage ../development/ocaml-modules/decoders-bencode { };
 
-    nottui = callPackage ../development/ocaml-modules/lwd/nottui.nix { };
+        decoders-cbor = callPackage ../development/ocaml-modules/decoders-cbor { };
 
-    nottui-lwt = callPackage ../development/ocaml-modules/lwd/nottui-lwt.nix { };
+        decoders-ezjsonm = callPackage ../development/ocaml-modules/decoders-ezjsonm { };
 
-    nottui-pretty = callPackage ../development/ocaml-modules/lwd/nottui-pretty.nix { };
+        decoders-ezxmlm = callPackage ../development/ocaml-modules/decoders-ezxmlm { };
 
-    notty = callPackage ../development/ocaml-modules/notty { };
+        decoders-jsonaf = callPackage ../development/ocaml-modules/decoders-jsonaf { };
 
-    npy = callPackage ../development/ocaml-modules/npy {
-      inherit (pkgs.python3Packages) numpy;
-    };
+        decoders-jsonm = callPackage ../development/ocaml-modules/decoders-jsonm { };
 
-    num = if lib.versionOlder "4.06" ocaml.version
-      then callPackage ../development/ocaml-modules/num {}
-      else null;
+        decoders-msgpck = callPackage ../development/ocaml-modules/decoders-msgpck { };
 
-    ### O ###
+        decoders-sexplib = callPackage ../development/ocaml-modules/decoders-sexplib { };
 
-    ocaml_cairo = callPackage ../development/ocaml-modules/ocaml-cairo { };
+        decoders-yojson = callPackage ../development/ocaml-modules/decoders-yojson { };
 
-    ocaml_cryptgps = callPackage ../development/ocaml-modules/cryptgps { };
+        decompress = callPackage ../development/ocaml-modules/decompress { };
 
-    ocaml_expat = callPackage ../development/ocaml-modules/expat { };
+        dedukti = callPackage ../development/ocaml-modules/dedukti { };
 
-    ocaml-freestanding = callPackage ../development/ocaml-modules/ocaml-freestanding { };
+        diet = callPackage ../development/ocaml-modules/diet { };
 
-    ocaml_gettext = callPackage ../development/ocaml-modules/ocaml-gettext { };
+        digestif = callPackage ../development/ocaml-modules/digestif { };
 
-    ocaml_libvirt = callPackage ../development/ocaml-modules/ocaml-libvirt {
-      inherit (pkgs.darwin.apple_sdk.frameworks) Foundation AppKit;
-    };
+        directories = callPackage ../development/ocaml-modules/directories { };
 
-    ocaml-lsp = callPackage ../development/ocaml-modules/ocaml-lsp { };
+        dispatch = callPackage ../development/ocaml-modules/dispatch { };
 
-    ocaml-lua = callPackage ../development/ocaml-modules/ocaml-lua { };
+        dns = callPackage ../development/ocaml-modules/dns { };
 
-    ocaml_lwt = lwt;
+        dns-certify = callPackage ../development/ocaml-modules/dns/certify.nix { };
 
-    ocaml-migrate-parsetree = ocaml-migrate-parsetree-1-8;
+        dns-cli = callPackage ../development/ocaml-modules/dns/cli.nix { };
 
-    ocaml-migrate-parsetree-1-8 = callPackage ../development/ocaml-modules/ocaml-migrate-parsetree/1.8.x.nix { };
+        dns-client = callPackage ../development/ocaml-modules/dns/client.nix { };
 
-    ocaml-migrate-parsetree-2 = callPackage ../development/ocaml-modules/ocaml-migrate-parsetree/2.x.nix { };
+        dns-client-lwt = callPackage ../development/ocaml-modules/dns/client-lwt.nix { };
 
-    ocaml-monadic = callPackage ../development/ocaml-modules/ocaml-monadic { };
+        dns-client-miou-unix = callPackage ../development/ocaml-modules/dns/client-miou-unix.nix { };
 
-    ocaml_mysql = callPackage ../development/ocaml-modules/mysql { };
+        dns-client-mirage = callPackage ../development/ocaml-modules/dns/client-mirage.nix { };
 
-    ocaml_oasis = callPackage ../development/tools/ocaml/oasis { };
+        dns-mirage = callPackage ../development/ocaml-modules/dns/mirage.nix { };
 
-    ocaml_pcre = callPackage ../development/ocaml-modules/pcre {};
+        dns-resolver = callPackage ../development/ocaml-modules/dns/resolver.nix { };
 
-    ocaml-print-intf = callPackage ../development/ocaml-modules/ocaml-print-intf { };
+        dns-server = callPackage ../development/ocaml-modules/dns/server.nix { };
 
-    ocaml-protoc = callPackage ../development/ocaml-modules/ocaml-protoc { };
+        dns-stub = callPackage ../development/ocaml-modules/dns/stub.nix { };
 
-    ocaml-protoc-plugin = callPackage ../development/ocaml-modules/ocaml-protoc-plugin { };
+        dns-tsig = callPackage ../development/ocaml-modules/dns/tsig.nix { };
 
-    ocaml-r = callPackage ../development/ocaml-modules/ocaml-r { };
+        dnssec = callPackage ../development/ocaml-modules/dns/dnssec.nix { };
 
-    ocaml-recovery-parser = callPackage ../development/tools/ocaml/ocaml-recovery-parser { };
+        dockerfile = callPackage ../development/ocaml-modules/dockerfile { };
 
-    ocaml-sat-solvers = callPackage ../development/ocaml-modules/ocaml-sat-solvers { };
+        dolmen = callPackage ../development/ocaml-modules/dolmen { };
 
-    ocaml_sqlite3 = callPackage ../development/ocaml-modules/sqlite3 { };
+        dolmen_loop = callPackage ../development/ocaml-modules/dolmen/loop.nix { };
 
-    ocaml-syntax-shims = callPackage ../development/ocaml-modules/ocaml-syntax-shims { };
+        dolmen_lsp = callPackage ../development/ocaml-modules/dolmen/lsp.nix { };
 
-    ocaml-version = callPackage ../development/ocaml-modules/ocaml-version { };
+        dolmen_model = callPackage ../development/ocaml-modules/dolmen/model.nix { };
 
-    ocaml-vdom = callPackage ../development/ocaml-modules/ocaml-vdom { };
+        dolmen_type = callPackage ../development/ocaml-modules/dolmen/type.nix { };
 
-    ocamlbuild =
-      if lib.versionOlder "4.03" ocaml.version
-        then callPackage ../development/tools/ocaml/ocamlbuild { }
-        else null;
+        dolog = callPackage ../development/ocaml-modules/dolog { };
 
-    ocamlc-loc = callPackage ../development/ocaml-modules/ocamlc-loc { };
+        domain-local-await = callPackage ../development/ocaml-modules/domain-local-await { };
 
-    # Older versions of OCamlformat should be removed when their usage decrease
-    # This script scraps Github looking for OCamlformat's options and versions usage:
-    #  https://gist.github.com/Julow/110dc94308d6078225e0665e3eccd433
-    ocamlformat_0_19_0 = ocamlformat.override { version = "0.19.0"; };
-    ocamlformat_0_20_0 = ocamlformat.override { version = "0.20.0"; };
-    ocamlformat_0_20_1 = ocamlformat.override { version = "0.20.1"; };
-    ocamlformat_0_21_0 = ocamlformat.override { version = "0.21.0"; };
-    ocamlformat_0_22_4 = ocamlformat.override { version = "0.22.4"; };
-    ocamlformat_0_23_0 = ocamlformat.override { version = "0.23.0"; };
-    ocamlformat_0_24_1 = ocamlformat.override { version = "0.24.1"; };
-    ocamlformat_0_25_1 = ocamlformat.override { version = "0.25.1"; };
-    ocamlformat_0_26_0 = ocamlformat.override { version = "0.26.0"; };
-    ocamlformat_0_26_1 = ocamlformat.override { version = "0.26.1"; };
-    ocamlformat_0_26_2 = ocamlformat.override { version = "0.26.2"; };
+        domain-local-timeout = callPackage ../development/ocaml-modules/domain-local-timeout { };
 
-    ocamlformat = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat.nix {};
+        domain-name = callPackage ../development/ocaml-modules/domain-name { };
 
-    ocamlformat-lib = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat-lib.nix { };
+        domain_shims = callPackage ../development/ocaml-modules/domain_shims { };
 
-    ocamlformat-rpc-lib = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat-rpc-lib.nix { };
+        domainpc = callPackage ../development/ocaml-modules/domainpc { };
 
-    ocamlfuse = callPackage ../development/ocaml-modules/ocamlfuse { };
+        domainslib = callPackage ../development/ocaml-modules/domainslib { };
 
-    ocamlgraph = callPackage ../development/ocaml-modules/ocamlgraph { };
-    ocamlgraph_gtk = callPackage ../development/ocaml-modules/ocamlgraph/gtk.nix { };
+        dose3 = callPackage ../development/ocaml-modules/dose3 { };
 
-    ocamlify = callPackage ../development/tools/ocaml/ocamlify { };
+        dot-merlin-reader = callPackage ../development/tools/ocaml/merlin/dot-merlin-reader.nix { };
 
-    ocamline = callPackage ../development/ocaml-modules/ocamline { };
+        dream = callPackage ../development/ocaml-modules/dream { };
 
-    ocamlmod = callPackage ../development/tools/ocaml/ocamlmod { };
+        dream-html = callPackage ../development/ocaml-modules/dream-html { };
 
-    ocamlnet = callPackage ../development/ocaml-modules/ocamlnet { };
+        dream-httpaf = callPackage ../development/ocaml-modules/dream/httpaf.nix { };
 
-    ocamlscript = callPackage ../development/tools/ocaml/ocamlscript { };
+        dream-pure = callPackage ../development/ocaml-modules/dream/pure.nix { };
 
-    ocb-stubblr = callPackage ../development/ocaml-modules/ocb-stubblr { };
+        drom = callPackage ../development/ocaml-modules/drom { };
 
-    ocf = callPackage ../development/ocaml-modules/ocf { };
+        dscheck = callPackage ../development/ocaml-modules/dscheck { };
 
-    ocf_ppx = callPackage ../development/ocaml-modules/ocf/ppx.nix { };
+        dssi = callPackage ../development/ocaml-modules/dssi { };
 
-    ocolor = callPackage ../development/ocaml-modules/ocolor { };
+        dtoa = callPackage ../development/ocaml-modules/dtoa { };
 
-    ocp-build = callPackage ../development/tools/ocaml/ocp-build { };
+        dtools = callPackage ../development/ocaml-modules/dtools { };
 
-    ocp-indent = callPackage ../development/tools/ocaml/ocp-indent { };
+        duff = callPackage ../development/ocaml-modules/duff { };
 
-    ocp-index = callPackage ../development/tools/ocaml/ocp-index { };
+        dum = callPackage ../development/ocaml-modules/dum { };
 
-    ocp-ocamlres = callPackage ../development/ocaml-modules/ocp-ocamlres { };
+        dune-action-plugin = callPackage ../development/ocaml-modules/dune-action-plugin { };
 
-    ocplib-endian = callPackage ../development/ocaml-modules/ocplib-endian { };
+        dune-build-info = callPackage ../development/ocaml-modules/dune-build-info { };
 
-    ocplib-simplex = callPackage ../development/ocaml-modules/ocplib-simplex { };
+        dune-configurator = callPackage ../development/ocaml-modules/dune-configurator { };
 
-    ocsigen-ppx-rpc = callPackage ../development/ocaml-modules/ocsigen-ppx-rpc { };
+        dune-glob = callPackage ../development/ocaml-modules/dune-glob { };
 
-    ocsigen_server = callPackage ../development/ocaml-modules/ocsigen-server { };
+        dune-private-libs = callPackage ../development/ocaml-modules/dune-private-libs { };
 
-    ocsigen-start = callPackage ../development/ocaml-modules/ocsigen-start { };
+        dune-release = callPackage ../development/tools/ocaml/dune-release {
+          inherit (pkgs)
+            opam
+            gitMinimal
+            mercurial
+            coreutils
+            gnutar
+            bzip2
+            ;
+        };
 
-    ocsigen-toolkit = callPackage ../development/ocaml-modules/ocsigen-toolkit { };
+        dune-rpc = callPackage ../development/ocaml-modules/dune-rpc { };
 
-    ocsipersist = callPackage ../development/ocaml-modules/ocsipersist {};
+        dune-site = callPackage ../development/ocaml-modules/dune-site { };
 
-    ocsipersist-lib = callPackage ../development/ocaml-modules/ocsipersist/lib.nix { };
+        duppy = callPackage ../development/ocaml-modules/duppy { };
 
-    ocsipersist-pgsql = callPackage ../development/ocaml-modules/ocsipersist/pgsql.nix { };
+        duration = callPackage ../development/ocaml-modules/duration { };
 
-    ocsipersist-sqlite = callPackage ../development/ocaml-modules/ocsipersist/sqlite.nix { };
+        dyn = callPackage ../development/ocaml-modules/dyn { };
 
-    octavius = callPackage ../development/ocaml-modules/octavius { };
+        dypgen = callPackage ../development/ocaml-modules/dypgen { };
 
-    ocurl = callPackage ../development/ocaml-modules/ocurl { };
+        ### E ###
 
-    odate = callPackage ../development/ocaml-modules/odate { };
+        earley = callPackage ../development/ocaml-modules/earley { };
 
-    odig = callPackage ../development/ocaml-modules/odig { };
+        earlybird = callPackage ../development/ocaml-modules/earlybird { };
 
-    odoc = callPackage ../development/ocaml-modules/odoc { };
+        easy-format = callPackage ../development/ocaml-modules/easy-format { };
 
-    odoc-parser = callPackage ../development/ocaml-modules/odoc-parser { };
+        easy_logging = callPackage ../development/ocaml-modules/easy_logging { };
 
-    ogg = callPackage ../development/ocaml-modules/ogg { };
+        eigen = callPackage ../development/ocaml-modules/eigen {
+          stdenv = pkgs.gcc14Stdenv;
+        };
 
-    ojs = callPackage ../development/ocaml-modules/gen_js_api/ojs.nix { };
+        eio = callPackage ../development/ocaml-modules/eio { };
+        eio_linux = callPackage ../development/ocaml-modules/eio/linux.nix { };
+        eio_main = callPackage ../development/ocaml-modules/eio/main.nix { };
+        eio_posix = callPackage ../development/ocaml-modules/eio/posix.nix { };
 
-    omd = callPackage ../development/ocaml-modules/omd { };
+        eio-ssl = callPackage ../development/ocaml-modules/eio-ssl { };
 
-    opam-core = callPackage ../development/ocaml-modules/opam-core {
-      inherit (pkgs) opam;
-    };
+        either = callPackage ../development/ocaml-modules/either { };
 
-    opam-file-format = callPackage ../development/ocaml-modules/opam-file-format { };
+        elina = callPackage ../development/ocaml-modules/elina { };
 
-    opam-format = callPackage ../development/ocaml-modules/opam-format { };
+        eliom = callPackage ../development/ocaml-modules/eliom { };
 
-    opam-repository = callPackage ../development/ocaml-modules/opam-repository { };
+        elpi = callPackage ../development/ocaml-modules/elpi (
+          let
+            ppx_deriving_ =
+              cap:
+              ppx_deriving.override {
+                ppxlib = ppxlib.override {
+                  version = if lib.versionAtLeast ppxlib.version cap then cap else ppxlib.version;
+                };
+              };
+          in
+          {
+            ppx_deriving_0_15 = ppx_deriving_ "0.15.0";
+            ppx_deriving_0_33 = ppx_deriving_ "0.33.0";
+          }
+        );
 
-    opam-state = callPackage ../development/ocaml-modules/opam-state { };
+        emile = callPackage ../development/ocaml-modules/emile { };
 
-    opium = callPackage ../development/ocaml-modules/opium { };
+        encore = callPackage ../development/ocaml-modules/encore { };
 
-    opti = callPackage ../development/ocaml-modules/opti { };
+        eqaf = callPackage ../development/ocaml-modules/eqaf { };
 
-    optint = callPackage ../development/ocaml-modules/optint { };
+        eqaf-cstruct = callPackage ../development/ocaml-modules/eqaf/cstruct.nix { };
 
-    opus = callPackage ../development/ocaml-modules/opus { };
+        eris = callPackage ../development/ocaml-modules/eris { };
 
-    ordering = callPackage ../development/ocaml-modules/ordering { };
+        erm_xml = callPackage ../development/ocaml-modules/erm_xml { };
 
-    oseq = callPackage ../development/ocaml-modules/oseq { };
+        erm_xmpp = callPackage ../development/ocaml-modules/erm_xmpp { };
 
-    otfed = callPackage ../development/ocaml-modules/otfed { };
+        ethernet = callPackage ../development/ocaml-modules/ethernet { };
 
-    otfm = callPackage ../development/ocaml-modules/otfm { };
+        extlib = extlib-1-7-9;
 
-    otoml = callPackage ../development/ocaml-modules/otoml { };
+        extlib-1-7-9 = callPackage ../development/ocaml-modules/extlib { };
 
-    otr = callPackage ../development/ocaml-modules/otr { };
+        extlib-1-7-7 = callPackage ../development/ocaml-modules/extlib/1.7.7.nix { };
 
-    ounit = callPackage ../development/ocaml-modules/ounit { };
+        extunix = callPackage ../development/ocaml-modules/extunix/default.nix { };
 
-    ounit2 = callPackage ../development/ocaml-modules/ounit2 { };
+        ez_api = callPackage ../development/ocaml-modules/ez_api { };
+        ez_cmdliner = callPackage ../development/ocaml-modules/ez_cmdliner { };
+        ez_file = callPackage ../development/ocaml-modules/ez_file { };
+        ez_opam_file = callPackage ../development/ocaml-modules/ez_opam_file { };
+        ez_subst = callPackage ../development/ocaml-modules/ez_subst { };
 
-    owee = callPackage ../development/ocaml-modules/owee { };
+        ezgzip = callPackage ../development/ocaml-modules/ezgzip { };
 
-    owl = callPackage ../development/ocaml-modules/owl { };
+        ezjsonm = callPackage ../development/ocaml-modules/ezjsonm { };
 
-    owl-base = callPackage ../development/ocaml-modules/owl-base { };
+        ezjsonm-encoding = callPackage ../development/ocaml-modules/ezjsonm-encoding { };
 
-    ### P ###
+        ezxmlm = callPackage ../development/ocaml-modules/ezxmlm { };
 
-    paf = callPackage ../development/ocaml-modules/paf { };
+        ### F ###
 
-    paf-cohttp = callPackage ../development/ocaml-modules/paf/cohttp.nix { };
+        faad = callPackage ../development/ocaml-modules/faad { };
 
-    parany = callPackage ../development/ocaml-modules/parany { };
+        facile = callPackage ../development/ocaml-modules/facile { };
 
-    parmap = callPackage ../development/ocaml-modules/parmap { };
+        faraday = callPackage ../development/ocaml-modules/faraday { };
 
-    parse-argv = callPackage ../development/ocaml-modules/parse-argv { };
+        faraday-async = callPackage ../development/ocaml-modules/faraday/async.nix { };
 
-    path_glob = callPackage ../development/ocaml-modules/path_glob { };
+        faraday-lwt = callPackage ../development/ocaml-modules/faraday/lwt.nix { };
 
-    pbkdf = callPackage ../development/ocaml-modules/pbkdf { };
+        faraday-lwt-unix = callPackage ../development/ocaml-modules/faraday/lwt-unix.nix { };
 
-    pbrt = callPackage ../development/ocaml-modules/pbrt { };
+        farfadet = callPackage ../development/ocaml-modules/farfadet { };
 
-    pcap-format = callPackage ../development/ocaml-modules/pcap-format { };
+        farith = callPackage ../development/ocaml-modules/farith { };
 
-    pecu = callPackage ../development/ocaml-modules/pecu { };
+        fdkaac = callPackage ../development/ocaml-modules/fdkaac { };
 
-    pgocaml = callPackage ../development/ocaml-modules/pgocaml {};
+        ff = callPackage ../development/ocaml-modules/ff { };
+        ff-pbt = callPackage ../development/ocaml-modules/ff/pbt.nix { };
+        ff-sig = callPackage ../development/ocaml-modules/ff/sig.nix { };
 
-    pgocaml_ppx = callPackage ../development/ocaml-modules/pgocaml/ppx.nix {};
+        ffmpeg = callPackage ../development/ocaml-modules/ffmpeg { };
+        ffmpeg-av = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-av.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-avcodec = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avcodec.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-avdevice = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avdevice.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-avfilter = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avfilter.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-avutil = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-avutil.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-swresample = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-swresample.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
+        ffmpeg-swscale = callPackage ../development/ocaml-modules/ffmpeg/ffmpeg-swscale.nix {
+          ffmpeg = pkgs.ffmpeg_8;
+        };
 
-    pgsolver = callPackage ../development/ocaml-modules/pgsolver { };
+        fiber = callPackage ../development/ocaml-modules/fiber { };
 
-    phylogenetics = callPackage ../development/ocaml-modules/phylogenetics { };
+        fileutils = callPackage ../development/ocaml-modules/fileutils { };
 
-    piaf = callPackage ../development/ocaml-modules/piaf { };
+        findlib = callPackage ../development/tools/ocaml/findlib { };
 
-    piqi = callPackage ../development/ocaml-modules/piqi { };
+        fix = callPackage ../development/ocaml-modules/fix { };
 
-    piqi-ocaml = callPackage ../development/ocaml-modules/piqi-ocaml { };
+        flac = callPackage ../development/ocaml-modules/flac {
+          inherit (pkgs) flac;
+        };
 
-    plotkicadsch = callPackage ../development/ocaml-modules/plotkicadsch {
-      inherit (pkgs) coreutils imagemagick;
-    };
+        flex = callPackage ../development/ocaml-modules/flex { };
 
-    poll = callPackage ../development/ocaml-modules/poll { };
+        flint = callPackage ../development/ocaml-modules/flint {
+          flint-c = pkgs.flint;
+        };
 
-    polynomial = callPackage ../development/ocaml-modules/polynomial { };
+        fmt = callPackage ../development/ocaml-modules/fmt { };
 
-    portaudio = callPackage ../development/ocaml-modules/portaudio {
-      inherit (pkgs) portaudio;
-    };
+        fontconfig = callPackage ../development/ocaml-modules/fontconfig {
+          inherit (pkgs) fontconfig;
+        };
 
-    posix-base = callPackage ../development/ocaml-modules/posix/base.nix { };
+        fpath = callPackage ../development/ocaml-modules/fpath { };
 
-    posix-socket = callPackage ../development/ocaml-modules/posix/socket.nix { };
+        frama-c = callPackage ../development/ocaml-modules/frama-c {
+          frama-c = pkgs.frama-c.override {
+            ocamlPackages = self;
+            why3 = pkgs.why3.override { ocamlPackages = self; };
+          };
+        };
 
-    posix-time2 = callPackage ../development/ocaml-modules/posix/time2.nix { };
+        frama-c-lannotate = callPackage ../development/ocaml-modules/frama-c-lannotate { };
 
-    posix-types = callPackage ../development/ocaml-modules/posix/types.nix { };
+        frama-c-luncov = callPackage ../development/ocaml-modules/frama-c-luncov {
+          why3 = pkgs.why3.override { ocamlPackages = self; };
+        };
 
-    postgresql = callPackage ../development/ocaml-modules/postgresql {
-      inherit (pkgs) postgresql;
-    };
+        frei0r = callPackage ../development/ocaml-modules/frei0r {
+          inherit (pkgs) frei0r;
+        };
 
-    pp = callPackage ../development/ocaml-modules/pp { };
+        frontc = callPackage ../development/ocaml-modules/frontc { };
 
-    pp_loc = callPackage ../development/ocaml-modules/pp_loc { };
+        fs-io = callPackage ../development/ocaml-modules/fs-io { };
 
-    pprint = callPackage ../development/ocaml-modules/pprint { };
+        functory = callPackage ../development/ocaml-modules/functory { };
 
-    ppx_bap = janeStreet_0_15.ppx_bap;
+        fuse3 = callPackage ../development/ocaml-modules/fuse3 {
+          inherit (pkgs) fuse3;
+        };
 
-    ppx_bitstring = callPackage ../development/ocaml-modules/bitstring/ppx.nix { };
+        ### G ###
 
-    ppx_blob = callPackage ../development/ocaml-modules/ppx_blob { };
+        gapi-ocaml = callPackage ../development/ocaml-modules/gapi-ocaml { };
 
-    ppx_cstruct = callPackage ../development/ocaml-modules/cstruct/ppx.nix { };
+        gd = callPackage ../development/ocaml-modules/gd { inherit (pkgs) gd; };
 
-    ppx_cstubs = callPackage ../development/ocaml-modules/ppx_cstubs { };
+        gdal = callPackage ../development/ocaml-modules/gdal { inherit (pkgs) gdal; };
 
-    ppx_derivers = callPackage ../development/ocaml-modules/ppx_derivers {};
+        gen = callPackage ../development/ocaml-modules/gen { };
 
-    ppx_deriving = callPackage ../development/ocaml-modules/ppx_deriving {};
+        gen_js_api = callPackage ../development/ocaml-modules/gen_js_api { };
 
-    ppx_deriving_cmdliner = callPackage ../development/ocaml-modules/ppx_deriving_cmdliner {};
+        gendarme = callPackage ../development/ocaml-modules/gendarme { };
 
-    ppx_deriving_protobuf = callPackage ../development/ocaml-modules/ppx_deriving_protobuf {};
+        gendarme-csv = callPackage ../development/ocaml-modules/gendarme/encoders { type = "csv"; };
 
-    ppx_deriving_qcheck = callPackage ../development/ocaml-modules/qcheck/ppx_deriving_qcheck.nix {};
+        gendarme-ezjsonm = callPackage ../development/ocaml-modules/gendarme/encoders { type = "ezjsonm"; };
 
-    ppx_deriving_rpc = callPackage ../development/ocaml-modules/ppx_deriving_rpc { };
+        gendarme-json = callPackage ../development/ocaml-modules/gendarme/encoders { type = "json"; };
 
-    ppx_deriving_yaml = callPackage ../development/ocaml-modules/ppx_deriving_yaml {};
+        gendarme-toml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "toml"; };
 
-    ppx_deriving_yojson = callPackage ../development/ocaml-modules/ppx_deriving_yojson {};
+        gendarme-yaml = callPackage ../development/ocaml-modules/gendarme/encoders { type = "yaml"; };
 
-    ppx_gen_rec = callPackage ../development/ocaml-modules/ppx_gen_rec {};
+        gendarme-yojson = callPackage ../development/ocaml-modules/gendarme/encoders { type = "yojson"; };
 
-    ppx_import = callPackage ../development/ocaml-modules/ppx_import {};
+        genspio = callPackage ../development/ocaml-modules/genspio { };
 
-    ppx_irmin = callPackage ../development/ocaml-modules/irmin/ppx.nix { };
+        get-activity = callPackage ../development/ocaml-modules/get-activity { };
 
-    ppx_lun = callPackage ../development/ocaml-modules/lun/ppx.nix { };
+        get-activity-lib = callPackage ../development/ocaml-modules/get-activity/lib.nix { };
 
-    ppx_monad = callPackage ../development/ocaml-modules/ppx_monad { };
+        getopt = callPackage ../development/ocaml-modules/getopt { };
 
-    ppx_repr = callPackage ../development/ocaml-modules/repr/ppx.nix { };
+        gettext-camomile = callPackage ../development/ocaml-modules/ocaml-gettext/camomile.nix { };
 
-    ppx_show = callPackage ../development/ocaml-modules/ppx_show { };
+        gettext-stub = callPackage ../development/ocaml-modules/ocaml-gettext/stub.nix { };
 
-    ppx_tools =
-      if lib.versionAtLeast ocaml.version "4.02"
-      then callPackage ../development/ocaml-modules/ppx_tools {}
-      else null;
+        gg = callPackage ../development/ocaml-modules/gg { };
 
-    ppx_tools_versioned = callPackage ../development/ocaml-modules/ppx_tools_versioned { };
+        git = callPackage ../development/ocaml-modules/git {
+          git-binary = pkgs.git;
+        };
 
-    ppx_yojson_conv = callPackage ../development/ocaml-modules/ppx_yojson_conv {};
+        git-mirage = callPackage ../development/ocaml-modules/git/mirage.nix { };
 
-    ppx_yojson_conv_lib = callPackage ../development/ocaml-modules/ppx_yojson_conv_lib {};
+        git-paf = callPackage ../development/ocaml-modules/git/paf.nix { };
 
-    ppxlib = callPackage ../development/ocaml-modules/ppxlib { };
+        git-unix = callPackage ../development/ocaml-modules/git/unix.nix {
+          git-binary = pkgs.git;
+        };
 
-    pratter = callPackage ../development/ocaml-modules/pratter { };
+        github = callPackage ../development/ocaml-modules/github { };
+        github-data = callPackage ../development/ocaml-modules/github/data.nix { };
+        github-jsoo = callPackage ../development/ocaml-modules/github/jsoo.nix { };
+        github-unix = callPackage ../development/ocaml-modules/github/unix.nix { };
 
-    prettym = callPackage ../development/ocaml-modules/prettym { };
+        gitlab = callPackage ../development/ocaml-modules/gitlab { };
+        gitlab-jsoo = callPackage ../development/ocaml-modules/gitlab/jsoo.nix { };
+        gitlab-unix = callPackage ../development/ocaml-modules/gitlab/unix.nix { };
 
-    printbox = callPackage ../development/ocaml-modules/printbox { };
+        gluon = callPackage ../development/ocaml-modules/gluon { };
 
-    printbox-text = callPackage ../development/ocaml-modules/printbox/text.nix { };
+        gluten = callPackage ../development/ocaml-modules/gluten { };
+        gluten-async = callPackage ../development/ocaml-modules/gluten/async.nix { };
+        gluten-eio = callPackage ../development/ocaml-modules/gluten/eio.nix { };
+        gluten-lwt = callPackage ../development/ocaml-modules/gluten/lwt.nix { };
+        gluten-lwt-unix = callPackage ../development/ocaml-modules/gluten/lwt-unix.nix { };
+        gluten-mirage = callPackage ../development/ocaml-modules/gluten/mirage.nix { };
 
-    process = callPackage ../development/ocaml-modules/process { };
+        gmap = callPackage ../development/ocaml-modules/gmap { };
 
-    prometheus = callPackage ../development/ocaml-modules/prometheus { };
+        gnuplot = callPackage ../development/ocaml-modules/gnuplot {
+          inherit (pkgs) gnuplot;
+        };
 
-    progress = callPackage ../development/ocaml-modules/progress { };
+        goblint-cil = callPackage ../development/ocaml-modules/goblint-cil { };
 
-    promise_jsoo = callPackage ../development/ocaml-modules/promise_jsoo { };
+        grace = callPackage ../development/ocaml-modules/grace { };
 
-    psmt2-frontend = callPackage ../development/ocaml-modules/psmt2-frontend { };
+        graphics = callPackage ../development/ocaml-modules/graphics { };
 
-    psq = callPackage ../development/ocaml-modules/psq { };
+        graphql = callPackage ../development/ocaml-modules/graphql { };
 
-    ptime = callPackage ../development/ocaml-modules/ptime { };
+        graphql-cohttp = callPackage ../development/ocaml-modules/graphql/cohttp.nix { };
 
-    ptmap = callPackage ../development/ocaml-modules/ptmap { };
+        graphql-lwt = callPackage ../development/ocaml-modules/graphql/lwt.nix { };
 
-    ptset = callPackage ../development/ocaml-modules/ptset { };
+        graphql_parser = callPackage ../development/ocaml-modules/graphql/parser.nix { };
 
-    pulseaudio = callPackage ../development/ocaml-modules/pulseaudio {
-      inherit (pkgs) pulseaudio;
-    };
+        graphql_ppx = callPackage ../development/ocaml-modules/graphql_ppx { };
 
-    pure-splitmix = callPackage ../development/ocaml-modules/pure-splitmix { };
+        grenier = callPackage ../development/ocaml-modules/grenier { };
 
-    pyml = callPackage ../development/ocaml-modules/pyml { };
+        gsl = callPackage ../development/ocaml-modules/gsl {
+          inherit (pkgs) gsl;
+        };
 
-    ### Q ###
+        gstreamer = callPackage ../development/ocaml-modules/gstreamer { };
 
-    qcheck = callPackage ../development/ocaml-modules/qcheck { };
+        ### H ###
 
-    qcheck-alcotest = callPackage ../development/ocaml-modules/qcheck/alcotest.nix { };
+        h1 = callPackage ../development/ocaml-modules/h1 { };
 
-    qcheck-core = callPackage ../development/ocaml-modules/qcheck/core.nix { };
+        h2 = callPackage ../development/ocaml-modules/h2 { };
 
-    qcheck-lin = callPackage ../development/ocaml-modules/qcheck/lin.nix { };
+        h2-eio = callPackage ../development/ocaml-modules/h2/eio.nix { };
 
-    qcheck-multicoretests-util = callPackage ../development/ocaml-modules/qcheck/multicoretests-util.nix { };
+        h2-lwt = callPackage ../development/ocaml-modules/h2/lwt.nix { };
 
-    qcheck-ounit = callPackage ../development/ocaml-modules/qcheck/ounit.nix { };
+        h2-lwt-unix = callPackage ../development/ocaml-modules/h2/lwt-unix.nix { };
 
-    qcheck-stm = callPackage ../development/ocaml-modules/qcheck/stm.nix { };
+        hack_parallel = callPackage ../development/ocaml-modules/hack_parallel { };
 
-    qtest = callPackage ../development/ocaml-modules/qtest { };
+        hacl-star = callPackage ../development/ocaml-modules/hacl-star { };
+        hacl-star-raw = callPackage ../development/ocaml-modules/hacl-star/raw.nix { };
 
-    ### R ###
+        happy-eyeballs = callPackage ../development/ocaml-modules/happy-eyeballs { };
 
-    randomconv = callPackage ../development/ocaml-modules/randomconv { };
+        happy-eyeballs-lwt = callPackage ../development/ocaml-modules/happy-eyeballs/lwt.nix { };
 
-    rdbg = callPackage ../development/ocaml-modules/rdbg { };
+        happy-eyeballs-miou-unix =
+          callPackage ../development/ocaml-modules/happy-eyeballs/miou-unix.nix
+            { };
 
-    re = callPackage ../development/ocaml-modules/re { };
+        happy-eyeballs-mirage = callPackage ../development/ocaml-modules/happy-eyeballs/mirage.nix { };
 
-    react = callPackage ../development/ocaml-modules/react { };
+        hashcons = callPackage ../development/ocaml-modules/hashcons { };
 
-    reactivedata = callPackage ../development/ocaml-modules/reactivedata {};
+        hc = callPackage ../development/ocaml-modules/hc { };
 
-    readline = callPackage ../development/ocaml-modules/readline {
-      readline = pkgs.readline;
-    };
+        hex = callPackage ../development/ocaml-modules/hex { };
 
-    reason = callPackage ../development/compilers/reason { };
+        hidapi = callPackage ../development/ocaml-modules/hidapi { };
 
-    reason-native = lib.recurseIntoAttrs (callPackage ../development/ocaml-modules/reason-native { });
+        higlo = callPackage ../development/ocaml-modules/higlo { };
 
-    rebez = callPackage ../development/ocaml-modules/rebez { };
+        hkdf = callPackage ../development/ocaml-modules/hkdf { };
 
-    reperf = callPackage ../development/ocaml-modules/reperf { };
+        hmap = callPackage ../development/ocaml-modules/hmap { };
 
-    repr = callPackage ../development/ocaml-modules/repr { };
+        hpack = callPackage ../development/ocaml-modules/hpack { };
 
-    res = callPackage ../development/ocaml-modules/res { };
+        htmlit = callPackage ../development/ocaml-modules/htmlit { };
 
-    resource-pooling = callPackage ../development/ocaml-modules/resource-pooling { };
+        http = callPackage ../development/ocaml-modules/cohttp/http.nix { };
 
-    resto = callPackage ../development/ocaml-modules/resto { };
-    resto-acl = callPackage ../development/ocaml-modules/resto/acl.nix { };
-    resto-cohttp = callPackage ../development/ocaml-modules/resto/cohttp.nix { };
-    resto-cohttp-client = callPackage ../development/ocaml-modules/resto/cohttp-client.nix { };
-    resto-cohttp-self-serving-client = callPackage ../development/ocaml-modules/resto/cohttp-self-serving-client.nix { };
-    resto-cohttp-server = callPackage ../development/ocaml-modules/resto/cohttp-server.nix { };
-    resto-directory = callPackage ../development/ocaml-modules/resto/directory.nix { };
-    resto-json = callPackage ../development/ocaml-modules/resto/json.nix { };
+        http-mirage-client = callPackage ../development/ocaml-modules/http-mirage-client { };
 
-    result = callPackage ../development/ocaml-modules/ocaml-result { };
+        httpaf = callPackage ../development/ocaml-modules/httpaf { };
 
-    rfc7748 = callPackage ../development/ocaml-modules/rfc7748 { };
+        httpaf-lwt-unix = callPackage ../development/ocaml-modules/httpaf/lwt-unix.nix { };
 
-    ringo = callPackage ../development/ocaml-modules/ringo { };
+        httpcats = callPackage ../development/ocaml-modules/httpcats { };
 
-    rio = callPackage ../development/ocaml-modules/rio { };
+        httpun = callPackage ../development/ocaml-modules/httpun { };
 
-    riot = callPackage ../development/ocaml-modules/riot { };
+        httpun-eio = callPackage ../development/ocaml-modules/httpun/eio.nix { };
 
-    rock = callPackage ../development/ocaml-modules/rock { };
+        httpun-lwt = callPackage ../development/ocaml-modules/httpun/lwt.nix { };
 
-    rope = callPackage ../development/ocaml-modules/rope { };
+        httpun-lwt-unix = callPackage ../development/ocaml-modules/httpun/lwt-unix.nix { };
 
-    rosetta = callPackage ../development/ocaml-modules/rosetta { };
+        httpun-types = callPackage ../development/ocaml-modules/httpun/types.nix { };
 
-    routes = callPackage ../development/ocaml-modules/routes { };
+        httpun-ws = callPackage ../development/ocaml-modules/httpun-ws { };
 
-    rpclib = callPackage ../development/ocaml-modules/rpclib { };
+        httpun-ws-lwt = callPackage ../development/ocaml-modules/httpun-ws/lwt.nix { };
+        hxd = callPackage ../development/ocaml-modules/hxd { };
 
-    rpclib-lwt = callPackage ../development/ocaml-modules/rpclib/lwt.nix { };
+        ### I ###
 
-    rresult = callPackage ../development/ocaml-modules/rresult { };
+        imagelib = callPackage ../development/ocaml-modules/imagelib { };
 
-    rusage = callPackage ../development/ocaml-modules/rusage { };
+        index = callPackage ../development/ocaml-modules/index { };
 
-    ### S ###
+        inifiles = callPackage ../development/ocaml-modules/inifiles { };
 
-    safepass = callPackage ../development/ocaml-modules/safepass { };
+        inotify = callPackage ../development/ocaml-modules/inotify { };
 
-    sail = callPackage ../development/ocaml-modules/sail { };
+        integers = callPackage ../development/ocaml-modules/integers { };
 
-    samplerate = callPackage ../development/ocaml-modules/samplerate { };
+        integers_stubs_js = callPackage ../development/ocaml-modules/integers_stubs_js { };
 
-    saturn = callPackage ../development/ocaml-modules/saturn { };
+        iomux = callPackage ../development/ocaml-modules/iomux { };
 
-    saturn_lockfree = callPackage ../development/ocaml-modules/saturn/lockfree.nix { };
+        io-page = callPackage ../development/ocaml-modules/io-page { };
 
-    sawja = callPackage ../development/ocaml-modules/sawja { };
+        ipaddr = callPackage ../development/ocaml-modules/ipaddr { };
 
-    secp256k1 = callPackage ../development/ocaml-modules/secp256k1 {
-      inherit (pkgs) secp256k1;
-    };
+        ipaddr-cstruct = callPackage ../development/ocaml-modules/ipaddr/cstruct.nix { };
 
-    secp256k1-internal = callPackage ../development/ocaml-modules/secp256k1-internal { };
+        ipaddr-sexp = callPackage ../development/ocaml-modules/ipaddr/sexp.nix { };
 
-    sedlex = callPackage ../development/ocaml-modules/sedlex { };
+        iri = callPackage ../development/ocaml-modules/iri { };
 
-    sel = callPackage ../development/ocaml-modules/sel {};
+        irmin = callPackage ../development/ocaml-modules/irmin { };
 
-    semaphore-compat = callPackage ../development/ocaml-modules/semaphore-compat { };
+        irmin-chunk = callPackage ../development/ocaml-modules/irmin/chunk.nix { };
 
-    semver = callPackage ../development/ocaml-modules/semver { };
+        irmin-containers = callPackage ../development/ocaml-modules/irmin/containers.nix { };
 
-    seq = callPackage ../development/ocaml-modules/seq { };
+        irmin-fs = callPackage ../development/ocaml-modules/irmin/fs.nix { };
 
-    seqes = callPackage ../development/ocaml-modules/seqes { };
+        irmin-git = callPackage ../development/ocaml-modules/irmin/git.nix { };
 
-    sha = callPackage ../development/ocaml-modules/sha { };
+        irmin-graphql = callPackage ../development/ocaml-modules/irmin/graphql.nix { };
 
-    shared-memory-ring = callPackage ../development/ocaml-modules/shared-memory-ring { };
+        irmin-mirage = callPackage ../development/ocaml-modules/irmin/mirage.nix { };
 
-    shared-memory-ring-lwt = callPackage ../development/ocaml-modules/shared-memory-ring/lwt.nix { };
+        irmin-mirage-git = callPackage ../development/ocaml-modules/irmin/mirage-git.nix { };
 
-    shine = callPackage ../development/ocaml-modules/shine {
-      inherit (pkgs) shine;
-    };
+        irmin-mirage-graphql = callPackage ../development/ocaml-modules/irmin/mirage-graphql.nix { };
 
-    simple-diff = callPackage ../development/ocaml-modules/simple-diff { };
+        irmin-pack = callPackage ../development/ocaml-modules/irmin/pack.nix { };
 
-    slug = callPackage ../development/ocaml-modules/slug {  };
+        irmin-test = callPackage ../development/ocaml-modules/irmin/test.nix { };
 
-    sodium = callPackage ../development/ocaml-modules/sodium { };
+        irmin-tezos = callPackage ../development/ocaml-modules/irmin/tezos.nix { };
 
-    sosa = callPackage ../development/ocaml-modules/sosa { };
+        irmin-watcher = callPackage ../development/ocaml-modules/irmin-watcher { };
 
-    soundtouch = callPackage ../development/ocaml-modules/soundtouch {
-      inherit (pkgs) soundtouch;
-    };
+        iso8601 = callPackage ../development/ocaml-modules/iso8601 { };
 
-    spdx_licenses = callPackage ../development/ocaml-modules/spdx_licenses { };
+        iter = callPackage ../development/ocaml-modules/iter { };
 
-    speex = callPackage ../development/ocaml-modules/speex {
-      inherit (pkgs) speex;
-    };
+        ### J ###
 
-    spelll = callPackage ../development/ocaml-modules/spelll { };
+        # Jane Street
+        janePackage =
+          if lib.versionOlder "5.1" ocaml.version then
+            callPackage ../development/ocaml-modules/janestreet/janePackage_0_17.nix { }
+          else if lib.versionOlder "4.13.1" ocaml.version then
+            callPackage ../development/ocaml-modules/janestreet/janePackage_0_16.nix { }
+          else if lib.versionOlder "4.10.2" ocaml.version then
+            callPackage ../development/ocaml-modules/janestreet/janePackage_0_15.nix { }
+          else
+            callPackage ../development/ocaml-modules/janestreet/janePackage_0_14.nix { };
 
-    spices = callPackage ../development/ocaml-modules/spices { };
+        janeStreet = lib.recurseIntoAttrs (
+          if lib.versionOlder "5.1" ocaml.version then
+            import ../development/ocaml-modules/janestreet/0.17.nix {
+              inherit self;
+              inherit (pkgs)
+                bash
+                fetchpatch
+                fzf
+                lib
+                openssl
+                zstd
+                ;
+            }
+          else if lib.versionOlder "4.13.1" ocaml.version then
+            import ../development/ocaml-modules/janestreet/0.16.nix {
+              inherit self;
+              inherit (pkgs)
+                bash
+                fetchpatch
+                fzf
+                lib
+                openssl
+                zstd
+                krb5
+                ;
+            }
+          else if lib.versionOlder "4.10.2" ocaml.version then
+            import ../development/ocaml-modules/janestreet/0.15.nix {
+              inherit self ocaml;
+              inherit (pkgs)
+                bash
+                fetchpatch
+                fzf
+                lib
+                openssl
+                zstd
+                ;
+            }
+          else
+            import ../development/ocaml-modules/janestreet/0.14.nix {
+              inherit self;
+              inherit (pkgs)
+                fetchpatch
+                lib
+                openssl
+                zstd
+                ;
+            }
+        );
 
-    srt = callPackage ../development/ocaml-modules/srt {
-      inherit (pkgs) srt;
-    };
+        javalib = callPackage ../development/ocaml-modules/javalib { };
 
-    ssl = callPackage ../development/ocaml-modules/ssl { };
+        jingoo = callPackage ../development/ocaml-modules/jingoo { };
 
-    stdcompat = callPackage ../development/ocaml-modules/stdcompat { };
+        jose = callPackage ../development/ocaml-modules/jose { };
 
-    stdint = callPackage ../development/ocaml-modules/stdint { };
+        js_of_ocaml = callPackage ../development/tools/ocaml/js_of_ocaml { };
 
-    stdlib-shims = callPackage ../development/ocaml-modules/stdlib-shims { };
+        js_of_ocaml-compiler = callPackage ../development/tools/ocaml/js_of_ocaml/compiler.nix { };
 
-    stdune = callPackage ../development/ocaml-modules/stdune { };
+        js_of_ocaml-lwt = callPackage ../development/tools/ocaml/js_of_ocaml/lwt.nix { };
 
-    stog = callPackage ../applications/misc/stog { };
-    stog_asy = callPackage ../applications/misc/stog/asy.nix { };
-    stog_markdown = callPackage ../applications/misc/stog/markdown.nix { };
+        js_of_ocaml-ocamlbuild = callPackage ../development/tools/ocaml/js_of_ocaml/ocamlbuild.nix { };
 
-    streaming = callPackage ../development/ocaml-modules/streaming { };
+        js_of_ocaml-ppx = callPackage ../development/tools/ocaml/js_of_ocaml/ppx.nix { };
 
-    stringext = callPackage ../development/ocaml-modules/stringext { };
+        js_of_ocaml-ppx_deriving_json =
+          callPackage ../development/tools/ocaml/js_of_ocaml/ppx_deriving_json.nix
+            { };
 
-    swhid_core = callPackage ../development/ocaml-modules/swhid_core { };
+        js_of_ocaml-toplevel = callPackage ../development/tools/ocaml/js_of_ocaml/toplevel.nix { };
 
-    syslog = callPackage ../development/ocaml-modules/syslog { };
+        js_of_ocaml-tyxml = callPackage ../development/tools/ocaml/js_of_ocaml/tyxml.nix { };
 
-    syslog-message = callPackage ../development/ocaml-modules/syslog-message { };
+        json-data-encoding = callPackage ../development/ocaml-modules/json-data-encoding { };
 
-    ### T ###
+        json-data-encoding-bson = callPackage ../development/ocaml-modules/json-data-encoding/bson.nix { };
 
-    taglib = callPackage ../development/ocaml-modules/taglib {
-      inherit (pkgs) taglib;
-    };
+        jsonm = callPackage ../development/ocaml-modules/jsonm { };
 
-    tar = callPackage ../development/ocaml-modules/tar { };
+        jsonoo = callPackage ../development/ocaml-modules/jsonoo { };
 
-    tar-unix = callPackage ../development/ocaml-modules/tar/unix.nix {
-      inherit (pkgs) git;
-    };
+        jsont = callPackage ../development/ocaml-modules/jsont { };
 
-    tcpip = callPackage ../development/ocaml-modules/tcpip { };
+        jsonrpc = callPackage ../development/ocaml-modules/ocaml-lsp/jsonrpc.nix { };
 
-    tcslib = callPackage ../development/ocaml-modules/tcslib { };
+        junit = callPackage ../development/ocaml-modules/junit { };
+        junit_alcotest = callPackage ../development/ocaml-modules/junit/alcotest.nix { };
+        junit_ounit = callPackage ../development/ocaml-modules/junit/ounit.nix { };
 
-    tdigest = callPackage ../development/ocaml-modules/tdigest { };
+        jws = callPackage ../development/ocaml-modules/jws { };
 
-    telegraml = callPackage ../development/ocaml-modules/telegraml { };
+        jwto = callPackage ../development/ocaml-modules/jwto { };
 
-    telemetry = callPackage ../development/ocaml-modules/telemetry { };
+        ### K ###
 
-    terminal = callPackage ../development/ocaml-modules/terminal { };
+        k7 = callPackage ../development/ocaml-modules/k7 { };
 
-    terminal_size = callPackage ../development/ocaml-modules/terminal_size { };
+        kafka = callPackage ../development/ocaml-modules/kafka { };
 
-    tezos-base58 = callPackage ../development/ocaml-modules/tezos-base58 { };
+        kafka_lwt = callPackage ../development/ocaml-modules/kafka/lwt.nix {
+          cmdliner = cmdliner_1;
+        };
 
-    tezt = callPackage ../development/ocaml-modules/tezt { };
+        kapla = callPackage ../development/ocaml-modules/kapla { };
 
-    theora = callPackage ../development/ocaml-modules/theora { };
+        kcas = callPackage ../development/ocaml-modules/kcas { };
 
-    thread-table = callPackage ../development/ocaml-modules/thread-table { };
+        kdf = callPackage ../development/ocaml-modules/kdf { };
 
-    timed = callPackage ../development/ocaml-modules/timed { };
+        kdl = callPackage ../development/ocaml-modules/kdl { };
 
-    timedesc = callPackage ../development/ocaml-modules/timedesc { };
-    timedesc-tzdb = callPackage ../development/ocaml-modules/timedesc/tzdb.nix { };
-    timedesc-tzlocal = callPackage ../development/ocaml-modules/timedesc/tzlocal.nix { };
+        ke = callPackage ../development/ocaml-modules/ke { };
 
-    tiny_httpd = callPackage ../development/ocaml-modules/tiny_httpd { };
+        kicadsch = callPackage ../development/ocaml-modules/kicadsch { };
 
-    tls = callPackage ../development/ocaml-modules/tls { };
+        kqueue = callPackage ../development/ocaml-modules/kqueue { };
 
-    tls-async = callPackage ../development/ocaml-modules/tls/async.nix { };
+        ### L ###
 
-    tls-lwt = callPackage ../development/ocaml-modules/tls/lwt.nix { };
+        lablgl = callPackage ../development/ocaml-modules/lablgl { };
 
-    tls-mirage = callPackage ../development/ocaml-modules/tls/mirage.nix { };
+        lablgtk = callPackage ../development/ocaml-modules/lablgtk { };
 
-    toml = callPackage ../development/ocaml-modules/toml { };
+        lablgtk3 = callPackage ../development/ocaml-modules/lablgtk3 { };
 
-    topkg = callPackage ../development/ocaml-modules/topkg { };
+        lablgtk3-gtkspell3 = callPackage ../development/ocaml-modules/lablgtk3/gtkspell3.nix { };
 
-    torch = callPackage ../development/ocaml-modules/torch {
-      torch = pkgs.libtorch-bin;
-    };
+        lablgtk3-rsvg2 = callPackage ../development/ocaml-modules/lablgtk3/rsvg2.nix { };
 
-    trace = callPackage ../development/ocaml-modules/trace { };
+        lablgtk3-sourceview3 = callPackage ../development/ocaml-modules/lablgtk3/sourceview3.nix { };
 
-    trace-tef = callPackage ../development/ocaml-modules/trace/tef.nix { };
+        labltk = callPackage ../development/ocaml-modules/labltk { };
 
-    trie = callPackage ../development/ocaml-modules/trie { };
+        lacaml = callPackage ../development/ocaml-modules/lacaml { };
 
-    tsdl = callPackage ../development/ocaml-modules/tsdl {
-      inherit (pkgs.darwin.apple_sdk.frameworks) AudioToolbox Cocoa CoreAudio CoreVideo ForceFeedback;
-    };
+        ladspa = callPackage ../development/ocaml-modules/ladspa { };
 
-    tsdl-image = callPackage ../development/ocaml-modules/tsdl-image { };
+        lambda-term = callPackage ../development/ocaml-modules/lambda-term { };
 
-    tsdl-mixer = callPackage ../development/ocaml-modules/tsdl-mixer { };
+        lambdapi = callPackage ../development/ocaml-modules/lambdapi {
+          why3 = pkgs.why3.override { ocamlPackages = self; };
+        };
 
-    tsdl-ttf = callPackage ../development/ocaml-modules/tsdl-ttf { };
+        lambdasoup = callPackage ../development/ocaml-modules/lambdasoup { };
 
-    tsort = callPackage ../development/ocaml-modules/tsort { };
+        lame = callPackage ../development/ocaml-modules/lame {
+          inherit (pkgs) lame;
+        };
 
-    tty = callPackage ../development/ocaml-modules/tty { };
+        landmarks = callPackage ../development/ocaml-modules/landmarks { };
 
-    tuntap = callPackage ../development/ocaml-modules/tuntap { };
+        landmarks-ppx = callPackage ../development/ocaml-modules/landmarks-ppx { };
 
-    twt = callPackage ../development/ocaml-modules/twt { };
+        lastfm = callPackage ../development/ocaml-modules/lastfm { };
 
-    type_eq = callPackage ../development/ocaml-modules/type_eq { };
+        lem = callPackage ../development/ocaml-modules/lem { };
 
-    type_id = callPackage ../development/ocaml-modules/type_id { };
+        lens = callPackage ../development/ocaml-modules/lens { };
 
-    tyxml = callPackage ../development/ocaml-modules/tyxml { };
+        letsencrypt = callPackage ../development/ocaml-modules/letsencrypt { };
 
-    tyxml-lwd = callPackage ../development/ocaml-modules/lwd/tyxml-lwd.nix { };
+        letsencrypt-app = callPackage ../development/ocaml-modules/letsencrypt/app.nix { };
 
-    ### U ###
+        letsencrypt-dns = callPackage ../development/ocaml-modules/letsencrypt/dns.nix { };
 
-    uchar = callPackage ../development/ocaml-modules/uchar { };
+        letsencrypt-mirage = callPackage ../development/ocaml-modules/letsencrypt/mirage.nix { };
 
-    uecc = callPackage ../development/ocaml-modules/uecc { };
+        letters = callPackage ../development/ocaml-modules/letters { };
 
-    ulex = callPackage ../development/ocaml-modules/ulex { };
+        libabsolute = callPackage ../development/ocaml-modules/libabsolute { };
 
-    unionFind = callPackage ../development/ocaml-modules/unionFind { };
+        libc = callPackage ../development/ocaml-modules/libc { };
 
-    unisim_archisec = callPackage ../development/ocaml-modules/unisim_archisec { };
+        lilv = callPackage ../development/ocaml-modules/lilv {
+          inherit (pkgs) lilv;
+        };
 
-    unix-errno = callPackage ../development/ocaml-modules/unix-errno { };
+        linenoise = callPackage ../development/ocaml-modules/linenoise { };
 
-    unstrctrd = callPackage ../development/ocaml-modules/unstrctrd { };
+        linksem = callPackage ../development/ocaml-modules/linksem { };
 
-    uri = callPackage ../development/ocaml-modules/uri { };
+        linol = callPackage ../development/ocaml-modules/linol { };
 
-    uri-sexp = callPackage ../development/ocaml-modules/uri/sexp.nix { };
+        linol-eio = callPackage ../development/ocaml-modules/linol/eio.nix { };
 
-    uring = callPackage ../development/ocaml-modules/uring { };
+        linol-lwt = callPackage ../development/ocaml-modules/linol/lwt.nix { };
 
-    utop = callPackage ../development/tools/ocaml/utop { };
+        llvm = callPackage ../development/ocaml-modules/llvm {
+          libllvm = pkgs.llvmPackages.libllvm;
+        };
 
-    uucd = callPackage ../development/ocaml-modules/uucd { };
+        lo = callPackage ../development/ocaml-modules/lo { };
 
-    uucp = callPackage ../development/ocaml-modules/uucp { };
+        logs = callPackage ../development/ocaml-modules/logs { };
 
-    uuidm = callPackage ../development/ocaml-modules/uuidm { };
+        logs-syslog = callPackage ../development/ocaml-modules/logs-syslog { };
 
-    uunf = callPackage ../development/ocaml-modules/uunf { };
+        lreplay = callPackage ../development/ocaml-modules/lreplay { };
 
-    uuseg = callPackage ../development/ocaml-modules/uuseg { };
+        lrgrep = callPackage ../development/ocaml-modules/lrgrep { };
 
-    uutf = callPackage ../development/ocaml-modules/uutf { };
+        lru = callPackage ../development/ocaml-modules/lru { };
 
-    uuuu = callPackage ../development/ocaml-modules/uuuu { };
+        lsp = callPackage ../development/ocaml-modules/ocaml-lsp/lsp.nix { };
 
-    ### V ###
+        lua-ml = callPackage ../development/ocaml-modules/lua-ml { };
 
-    vchan = callPackage ../development/ocaml-modules/vchan { };
+        lun = callPackage ../development/ocaml-modules/lun { };
 
-    vector = callPackage ../development/ocaml-modules/vector { };
+        lustre-v6 = callPackage ../development/ocaml-modules/lustre-v6 { };
 
-    vg = callPackage ../development/ocaml-modules/vg { };
+        lutils = callPackage ../development/ocaml-modules/lutils { };
 
-    visitors = callPackage ../development/ocaml-modules/visitors { };
+        luv = callPackage ../development/ocaml-modules/luv { };
 
-    vlq = callPackage ../development/ocaml-modules/vlq { };
+        lwd = callPackage ../development/ocaml-modules/lwd { };
 
-    vorbis = callPackage ../development/ocaml-modules/vorbis { };
+        lwt = callPackage ../development/ocaml-modules/lwt { };
 
-    vpl-core = callPackage ../development/ocaml-modules/vpl-core { };
+        lwt-canceler = callPackage ../development/ocaml-modules/lwt-canceler { };
 
-    ### W ###
+        lwt-dllist = callPackage ../development/ocaml-modules/lwt-dllist { };
 
-    wasm = callPackage ../development/ocaml-modules/wasm { };
+        lwt_eio = callPackage ../development/ocaml-modules/lwt_eio { };
 
-    wayland = callPackage ../development/ocaml-modules/wayland { };
+        lwt-exit = callPackage ../development/ocaml-modules/lwt-exit { };
 
-    webbrowser = callPackage ../development/ocaml-modules/webbrowser { };
+        lwt_log = callPackage ../development/ocaml-modules/lwt_log { };
 
-    webmachine = callPackage ../development/ocaml-modules/webmachine { };
+        lwt_ppx = callPackage ../development/ocaml-modules/lwt/ppx.nix { };
 
-    wtf8 = callPackage ../development/ocaml-modules/wtf8 { };
+        lwt_react = callPackage ../development/ocaml-modules/lwt_react { };
 
-    ### X ###
+        lwt_ssl = callPackage ../development/ocaml-modules/lwt_ssl { };
 
-    x509 = callPackage ../development/ocaml-modules/x509 { };
+        lwt-watcher = callPackage ../development/ocaml-modules/lwt-watcher { };
 
-    xdg = callPackage ../development/ocaml-modules/xdg { };
+        ### M ###
 
-    xenstore = callPackage ../development/ocaml-modules/xenstore { };
+        macaddr = callPackage ../development/ocaml-modules/macaddr { };
 
-    xenstore-tool = callPackage ../development/ocaml-modules/xenstore-tool { };
+        macaddr-cstruct = callPackage ../development/ocaml-modules/macaddr/cstruct.nix { };
 
-    xenstore_transport = callPackage ../development/ocaml-modules/xenstore_transport { };
+        macaddr-sexp = callPackage ../development/ocaml-modules/macaddr/sexp.nix { };
 
-    xml-light = callPackage ../development/ocaml-modules/xml-light { };
+        mad = callPackage ../development/ocaml-modules/mad { };
 
-    xmlm = callPackage ../development/ocaml-modules/xmlm { };
+        magic = callPackage ../development/ocaml-modules/magic { };
 
-    xmlplaylist = callPackage ../development/ocaml-modules/xmlplaylist { };
+        magic-mime = callPackage ../development/ocaml-modules/magic-mime { };
 
-    xtmpl = callPackage ../development/ocaml-modules/xtmpl { };
+        magic-trace = callPackage ../development/ocaml-modules/magic-trace {
+          cohttp = cohttp_5_3; # due to cohttp_static_handler pulling in cohttp_5_3
+        };
 
-    xtmpl_ppx = callPackage ../development/ocaml-modules/xtmpl/ppx.nix { };
+        malfunction = callPackage ../development/ocaml-modules/malfunction { };
 
-    xxhash = callPackage ../development/ocaml-modules/xxhash/default.nix { };
+        mariadb = callPackage ../development/ocaml-modules/mariadb {
+          inherit (pkgs) mariadb;
+        };
 
-    ### Y ###
+        markdown = callPackage ../development/ocaml-modules/markdown { };
 
-    yaml = callPackage ../development/ocaml-modules/yaml { };
+        markup = callPackage ../development/ocaml-modules/markup { };
 
-    yaml-sexp = callPackage ../development/ocaml-modules/yaml/yaml-sexp.nix { };
+        matrix = callPackage ../development/ocaml-modules/mosaic/matrix.nix { };
 
-    yojson = callPackage ../development/ocaml-modules/yojson { };
+        mccs = callPackage ../development/ocaml-modules/mccs { };
 
-    yuscii = callPackage ../development/ocaml-modules/yuscii { };
+        mdx = callPackage ../development/ocaml-modules/mdx {
+          logs = logs.override {
+            jsooSupport = false;
+            lwtSupport = false;
+          };
+        };
 
-    yuujinchou = callPackage ../development/ocaml-modules/yuujinchou { };
+        mec = callPackage ../development/ocaml-modules/mec { };
 
-    ### Z ###
+        melange = callPackage ../development/tools/ocaml/melange { };
 
-    z3 = callPackage ../development/ocaml-modules/z3 {
-      inherit (pkgs) z3;
-    };
+        melange-json = callPackage ../development/ocaml-modules/melange-json { };
+        melange-json-native = callPackage ../development/ocaml-modules/melange-json/native.nix { };
 
-    zarith = callPackage ../development/ocaml-modules/zarith { };
+        memprof-limits = callPackage ../development/ocaml-modules/memprof-limits { };
 
-    zed = callPackage ../development/ocaml-modules/zed { };
+        memtrace = callPackage ../development/ocaml-modules/memtrace { };
 
-    zelus = callPackage ../development/ocaml-modules/zelus { };
+        mem_usage = callPackage ../development/ocaml-modules/mem_usage { };
 
-    zelus-gtk = callPackage ../development/ocaml-modules/zelus-gtk { };
+        menhir = callPackage ../development/ocaml-modules/menhir { };
 
-    zipc = callPackage ../development/ocaml-modules/zipc { };
+        menhirGLR = callPackage ../development/ocaml-modules/menhir/glr.nix { };
 
-    zmq = callPackage ../development/ocaml-modules/zmq { };
+        menhirLib = callPackage ../development/ocaml-modules/menhir/lib.nix { };
 
-    zmq-lwt = callPackage ../development/ocaml-modules/zmq/lwt.nix { };
+        menhirSdk = callPackage ../development/ocaml-modules/menhir/sdk.nix { };
 
-    ### Exceptional packages kept out of order ###
+        merlin =
+          if lib.versionAtLeast ocaml.version "4.12" then
+            callPackage ../development/tools/ocaml/merlin/4.x.nix { }
+          else
+            callPackage ../development/tools/ocaml/merlin { };
 
-    # Libs
+        merlin-extend = callPackage ../development/ocaml-modules/merlin-extend { };
 
-    buildDunePackage = callPackage ../build-support/ocaml/dune.nix { };
+        merlin-lib = callPackage ../development/tools/ocaml/merlin/lib.nix { };
 
-    buildOasisPackage = callPackage ../build-support/ocaml/oasis.nix { };
+        metadata = callPackage ../development/ocaml-modules/metadata { };
 
-    buildTopkgPackage = callPackage ../build-support/ocaml/topkg.nix { };
+        metrics = callPackage ../development/ocaml-modules/metrics { };
 
-    # Apps from all-packages, to be eventually removed
+        metrics-influx = callPackage ../development/ocaml-modules/metrics/influx.nix { };
 
-    google-drive-ocamlfuse = callPackage ../applications/networking/google-drive-ocamlfuse { };
+        metrics-lwt = callPackage ../development/ocaml-modules/metrics/lwt.nix { };
 
-    hol_light = callPackage ../applications/science/logic/hol_light { };
+        metrics-rusage = callPackage ../development/ocaml-modules/metrics/rusage.nix { };
 
-    ocamlnat = callPackage  ../development/ocaml-modules/ocamlnat { };
+        metrics-unix = callPackage ../development/ocaml-modules/metrics/unix.nix {
+          inherit (pkgs) gnuplot;
+        };
 
-    ### End ###
+        mew = callPackage ../development/ocaml-modules/mew { };
 
-  })).overrideScope liftJaneStreet;
+        mew_vi = callPackage ../development/ocaml-modules/mew_vi { };
 
-in let inherit (pkgs) callPackage; in rec
-{
+        mezzo = callPackage ../development/compilers/mezzo { };
+
+        middleware = callPackage ../development/ocaml-modules/middleware { };
+
+        mimic = callPackage ../development/ocaml-modules/mimic { };
+
+        mimic-happy-eyeballs = callPackage ../development/ocaml-modules/mimic/happy-eyeballs.nix { };
+
+        minisat = callPackage ../development/ocaml-modules/minisat { };
+
+        miou = callPackage ../development/ocaml-modules/miou { };
+
+        mirage = callPackage ../development/ocaml-modules/mirage { };
+
+        mirage-block = callPackage ../development/ocaml-modules/mirage-block { };
+
+        mirage-block-combinators =
+          callPackage ../development/ocaml-modules/mirage-block/combinators.nix
+            { };
+
+        mirage-block-ramdisk = callPackage ../development/ocaml-modules/mirage-block-ramdisk { };
+
+        mirage-block-unix = callPackage ../development/ocaml-modules/mirage-block-unix { };
+
+        mirage-bootvar = callPackage ../development/ocaml-modules/mirage-bootvar { };
+
+        mirage-clock = callPackage ../development/ocaml-modules/mirage-clock { };
+
+        mirage-clock-solo5 = callPackage ../development/ocaml-modules/mirage-clock/solo5.nix { };
+
+        mirage-clock-unix = callPackage ../development/ocaml-modules/mirage-clock/unix.nix { };
+
+        mirage-console = callPackage ../development/ocaml-modules/mirage-console { };
+
+        mirage-crypto = callPackage ../development/ocaml-modules/mirage-crypto { };
+
+        mirage-crypto-ec = callPackage ../development/ocaml-modules/mirage-crypto/ec.nix { };
+
+        mirage-crypto-pk = callPackage ../development/ocaml-modules/mirage-crypto/pk.nix { };
+
+        mirage-crypto-rng = callPackage ../development/ocaml-modules/mirage-crypto/rng.nix { };
+
+        mirage-crypto-rng-mirage =
+          callPackage ../development/ocaml-modules/mirage-crypto/rng-mirage.nix
+            { };
+
+        mirage-device = callPackage ../development/ocaml-modules/mirage-device { };
+
+        mirage-flow = callPackage ../development/ocaml-modules/mirage-flow { };
+
+        mirage-flow-combinators = callPackage ../development/ocaml-modules/mirage-flow/combinators.nix { };
+
+        mirage-flow-unix = callPackage ../development/ocaml-modules/mirage-flow/unix.nix { };
+
+        mirage-kv = callPackage ../development/ocaml-modules/mirage-kv { };
+
+        mirage-kv-mem = callPackage ../development/ocaml-modules/mirage-kv-mem { };
+
+        mirage-logs = callPackage ../development/ocaml-modules/mirage-logs { };
+
+        mirage-mtime = callPackage ../development/ocaml-modules/mirage-mtime { };
+
+        mirage-nat = callPackage ../development/ocaml-modules/mirage-nat { };
+
+        mirage-net = callPackage ../development/ocaml-modules/mirage-net { };
+
+        mirage-net-solo5 = callPackage ../development/ocaml-modules/mirage-net-solo5 { };
+
+        mirage-net-xen = callPackage ../development/ocaml-modules/mirage-net-xen { };
+
+        mirage-profile = callPackage ../development/ocaml-modules/mirage-profile { };
+
+        mirage-protocols = callPackage ../development/ocaml-modules/mirage-protocols { };
+
+        mirage-ptime = callPackage ../development/ocaml-modules/mirage-ptime { };
+
+        mirage-random = callPackage ../development/ocaml-modules/mirage-random { };
+
+        mirage-random-test = callPackage ../development/ocaml-modules/mirage-random-test { };
+
+        mirage-runtime = callPackage ../development/ocaml-modules/mirage/runtime.nix { };
+
+        mirage-sleep = callPackage ../development/ocaml-modules/mirage-sleep { };
+
+        mirage-solo5 = callPackage ../development/ocaml-modules/mirage-solo5 { };
+
+        mirage-time = callPackage ../development/ocaml-modules/mirage-time { };
+
+        mirage-time-unix = callPackage ../development/ocaml-modules/mirage-time/unix.nix { };
+
+        mirage-unix = callPackage ../development/ocaml-modules/mirage-unix { };
+
+        mirage-xen = callPackage ../development/ocaml-modules/mirage-xen { };
+
+        mirage-vnetif = callPackage ../development/ocaml-modules/mirage-vnetif { };
+
+        mlbdd = callPackage ../development/ocaml-modules/mlbdd { };
+
+        mlcuddidl = callPackage ../development/ocaml-modules/mlcuddidl { };
+
+        mldoc = callPackage ../development/ocaml-modules/mldoc { };
+
+        mlgmpidl = callPackage ../development/ocaml-modules/mlgmpidl { };
+
+        mlx = callPackage ../development/ocaml-modules/mlx { };
+
+        mm = callPackage ../development/ocaml-modules/mm { };
+
+        mmap = callPackage ../development/ocaml-modules/mmap { };
+
+        monocypher = callPackage ../development/ocaml-modules/monocypher { };
+
+        monolith = callPackage ../development/ocaml-modules/monolith { };
+
+        mopsa = callPackage ../development/ocaml-modules/mopsa {
+          inherit (pkgs.llvmPackages_19) clang libclang libllvm;
+          inherit (pkgs) flint;
+        };
+
+        morbig = callPackage ../development/ocaml-modules/morbig {
+          ppx_deriving_yojson = ppx_deriving_yojson.override {
+            yojson = yojson_2;
+          };
+        };
+
+        mosaic = callPackage ../development/ocaml-modules/mosaic { };
+
+        mparser = callPackage ../development/ocaml-modules/mparser { };
+
+        mparser-re = callPackage ../development/ocaml-modules/mparser/re.nix { };
+
+        msgpck = callPackage ../development/ocaml-modules/msgpck { };
+
+        mrmime = callPackage ../development/ocaml-modules/mrmime { };
+
+        msat = callPackage ../development/ocaml-modules/msat { };
+
+        mtime = callPackage ../development/ocaml-modules/mtime { };
+
+        multicore-bench = callPackage ../development/ocaml-modules/multicore-bench { };
+
+        multicore-magic = callPackage ../development/ocaml-modules/multicore-magic { };
+        multicore-magic-dscheck = callPackage ../development/ocaml-modules/multicore-magic/dscheck.nix { };
+
+        multipart_form = callPackage ../development/ocaml-modules/multipart_form { };
+
+        multipart_form-eio = callPackage ../development/ocaml-modules/multipart_form/eio.nix { };
+
+        multipart_form-lwt = callPackage ../development/ocaml-modules/multipart_form/lwt.nix { };
+
+        multipart_form-miou = callPackage ../development/ocaml-modules/multipart_form/miou.nix { };
+
+        multipart-form-data = callPackage ../development/ocaml-modules/multipart-form-data { };
+
+        mustache = callPackage ../development/ocaml-modules/mustache { };
+
+        ### N ###
+
+        name_matcher_parser = callPackage ../development/ocaml-modules/name_matcher_parser { };
+
+        nbd = pkgs.libnbd.override {
+          ocamlPackages = self;
+          buildOcamlBindings = true;
+        };
+
+        netchannel = callPackage ../development/ocaml-modules/netchannel { };
+
+        nice_parser = callPackage ../development/ocaml-modules/nice_parser { };
+
+        ninja_utils = callPackage ../development/ocaml-modules/ninja_utils { };
+
+        note = callPackage ../development/ocaml-modules/note { };
+
+        nottui = callPackage ../development/ocaml-modules/lwd/nottui.nix { };
+
+        nottui-lwt = callPackage ../development/ocaml-modules/lwd/nottui-lwt.nix { };
+
+        nottui-pretty = callPackage ../development/ocaml-modules/lwd/nottui-pretty.nix { };
+
+        nottui-unix = callPackage ../development/ocaml-modules/lwd/nottui-unix.nix { };
+
+        notty-community = callPackage ../development/ocaml-modules/notty-community { };
+
+        npy = callPackage ../development/ocaml-modules/npy {
+          inherit (pkgs.python3Packages) numpy;
+        };
+
+        num = callPackage ../development/ocaml-modules/num { };
+
+        ### O ###
+
+        ocaml_expat = callPackage ../development/ocaml-modules/expat { };
+
+        ocaml_gettext = callPackage ../development/ocaml-modules/ocaml-gettext { };
+
+        ocaml_libvirt = callPackage ../development/ocaml-modules/ocaml-libvirt { };
+
+        ocaml-lsp = callPackage ../development/ocaml-modules/ocaml-lsp { };
+
+        ocaml-lua = callPackage ../development/ocaml-modules/ocaml-lua { };
+
+        ocaml-migrate-parsetree = ocaml-migrate-parsetree-1-8;
+
+        ocaml-migrate-parsetree-1-8 =
+          callPackage ../development/ocaml-modules/ocaml-migrate-parsetree/1.8.x.nix
+            { };
+
+        ocaml-migrate-parsetree-2 =
+          callPackage ../development/ocaml-modules/ocaml-migrate-parsetree/2.x.nix
+            { };
+
+        ocaml-monadic = callPackage ../development/ocaml-modules/ocaml-monadic { };
+
+        ocaml_oasis = callPackage ../development/tools/ocaml/oasis { };
+
+        ocaml-print-intf = callPackage ../development/ocaml-modules/ocaml-print-intf { };
+
+        ocaml-protoc = callPackage ../development/ocaml-modules/ocaml-protoc { };
+
+        ocaml-protoc-plugin = callPackage ../development/ocaml-modules/ocaml-protoc-plugin { };
+
+        ocaml-r = callPackage ../development/ocaml-modules/ocaml-r { };
+
+        ocaml-recovery-parser = callPackage ../development/tools/ocaml/ocaml-recovery-parser { };
+
+        ocaml-sat-solvers = callPackage ../development/ocaml-modules/ocaml-sat-solvers { };
+
+        ocaml-solo5 = callPackage ../development/ocaml-modules/ocaml-solo5 {
+          inherit (pkgs) opam solo5;
+        };
+
+        ocaml-syntax-shims = callPackage ../development/ocaml-modules/ocaml-syntax-shims { };
+
+        ocaml-version = callPackage ../development/ocaml-modules/ocaml-version { };
+
+        ocamlbuild = callPackage ../development/tools/ocaml/ocamlbuild { };
+
+        ocamlc-loc = callPackage ../development/ocaml-modules/ocamlc-loc { };
+
+        # Older versions of OCamlformat should be removed when their usage decrease
+        # This script scraps Github looking for OCamlformat's options and versions usage:
+        #  https://gist.github.com/Julow/110dc94308d6078225e0665e3eccd433
+        ocamlformat_0_19_0 = ocamlformat.override { version = "0.19.0"; };
+        ocamlformat_0_20_0 = ocamlformat.override { version = "0.20.0"; };
+        ocamlformat_0_20_1 = ocamlformat.override { version = "0.20.1"; };
+        ocamlformat_0_21_0 = ocamlformat.override { version = "0.21.0"; };
+        ocamlformat_0_22_4 = ocamlformat.override { version = "0.22.4"; };
+        ocamlformat_0_23_0 = ocamlformat.override { version = "0.23.0"; };
+        ocamlformat_0_24_1 = ocamlformat.override { version = "0.24.1"; };
+        ocamlformat_0_25_1 = ocamlformat.override { version = "0.25.1"; };
+        ocamlformat_0_26_0 = ocamlformat.override { version = "0.26.0"; };
+        ocamlformat_0_26_1 = ocamlformat.override { version = "0.26.1"; };
+        ocamlformat_0_26_2 = ocamlformat.override { version = "0.26.2"; };
+        ocamlformat_0_27_0 = ocamlformat.override { version = "0.27.0"; };
+        ocamlformat_0_28_1 = ocamlformat.override { version = "0.28.1"; };
+        ocamlformat_0_29_0 = ocamlformat.override { version = "0.29.0"; };
+        ocamlformat_0_30_0 = ocamlformat.override { version = "0.30.0"; };
+
+        ocamlformat = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat.nix { };
+
+        ocamlformat-lib = callPackage ../development/ocaml-modules/ocamlformat/ocamlformat-lib.nix { };
+
+        ocamlformat-mlx = callPackage ../development/ocaml-modules/ocamlformat-mlx { };
+
+        ocamlformat-mlx-lib = callPackage ../development/ocaml-modules/ocamlformat-mlx/lib.nix { };
+
+        ocamlformat-rpc-lib =
+          callPackage ../development/ocaml-modules/ocamlformat/ocamlformat-rpc-lib.nix
+            { };
+
+        ocamlgraph = callPackage ../development/ocaml-modules/ocamlgraph { };
+
+        ocamlify = callPackage ../development/tools/ocaml/ocamlify { };
+
+        ocamline = callPackage ../development/ocaml-modules/ocamline { };
+
+        ocamlmerlin-mlx = callPackage ../development/ocaml-modules/mlx/ocamlmerlin-mlx.nix { };
+
+        ocamlmod = callPackage ../development/tools/ocaml/ocamlmod { };
+
+        ocamlnet = callPackage ../development/ocaml-modules/ocamlnet { };
+
+        ocamlscript = callPackage ../development/tools/ocaml/ocamlscript { };
+
+        ocb = callPackage ../development/ocaml-modules/ocb { };
+
+        ocb-stubblr = callPackage ../development/ocaml-modules/ocb-stubblr { };
+
+        ocf = callPackage ../development/ocaml-modules/ocf { };
+
+        ocf_ppx = callPackage ../development/ocaml-modules/ocf/ppx.nix { };
+
+        ocolor = callPackage ../development/ocaml-modules/ocolor { };
+
+        ocp-browser = callPackage ../development/tools/ocaml/ocp-browser { };
+
+        ocp-build = callPackage ../development/tools/ocaml/ocp-build { };
+
+        ocp-indent = callPackage ../development/tools/ocaml/ocp-indent { };
+
+        ocp-index = callPackage ../development/tools/ocaml/ocp-index { };
+
+        ocp-ocamlres = callPackage ../development/ocaml-modules/ocp-ocamlres { };
+
+        ocplib-endian = callPackage ../development/ocaml-modules/ocplib-endian { };
+
+        ocplib-simplex = callPackage ../development/ocaml-modules/ocplib-simplex { };
+
+        ocplib-simplex_0_4 = callPackage ../development/ocaml-modules/ocplib-simplex/0_4.nix { };
+
+        ocplib_stuff = callPackage ../development/ocaml-modules/ocplib_stuff { };
+
+        ocsigen-dune-rules = callPackage ../development/ocaml-modules/ocsigen-dune-rules { };
+
+        ocsigen-ppx-rpc = callPackage ../development/ocaml-modules/ocsigen-ppx-rpc { };
+
+        ocsigen_server = callPackage ../development/ocaml-modules/ocsigen-server { };
+
+        ocsigen-start = callPackage ../development/ocaml-modules/ocsigen-start { };
+
+        ocsigen-toolkit = callPackage ../development/ocaml-modules/ocsigen-toolkit { };
+
+        ocsipersist = callPackage ../development/ocaml-modules/ocsipersist { };
+
+        ocsipersist-lib = callPackage ../development/ocaml-modules/ocsipersist/lib.nix { };
+
+        ocsipersist-pgsql = callPackage ../development/ocaml-modules/ocsipersist/pgsql.nix { };
+
+        ocsipersist-pgsql-config =
+          callPackage ../development/ocaml-modules/ocsipersist/pgsql-config.nix
+            { };
+
+        ocsipersist-sqlite = callPackage ../development/ocaml-modules/ocsipersist/sqlite.nix { };
+
+        ocsipersist-sqlite-config =
+          callPackage ../development/ocaml-modules/ocsipersist/sqlite-config.nix
+            { };
+
+        octavius = callPackage ../development/ocaml-modules/octavius { };
+
+        ocurl = callPackage ../development/ocaml-modules/ocurl { inherit (pkgs) curl; };
+
+        odate = callPackage ../development/ocaml-modules/odate { };
+
+        odds = callPackage ../development/ocaml-modules/odds { };
+
+        odig = callPackage ../development/ocaml-modules/odig { };
+
+        odoc = callPackage ../development/ocaml-modules/odoc { };
+
+        odoc-parser = callPackage ../development/ocaml-modules/odoc-parser { };
+
+        ogg = callPackage ../development/ocaml-modules/ogg { };
+
+        ohex = callPackage ../development/ocaml-modules/ohex { };
+
+        oidc = callPackage ../development/ocaml-modules/oidc { };
+
+        ojs = callPackage ../development/ocaml-modules/gen_js_api/ojs.nix { };
+
+        omd = callPackage ../development/ocaml-modules/omd { };
+
+        omd_2 = callPackage ../development/ocaml-modules/omd {
+          version = "2.0.0.alpha4";
+        };
+
+        opam-0install-cudf = callPackage ../development/ocaml-modules/opam-0install-cudf { };
+
+        opam-core = callPackage ../development/ocaml-modules/opam-core {
+          inherit (pkgs) opam;
+        };
+
+        opam-client = callPackage ../development/ocaml-modules/opam-client { };
+
+        opam-file-format = callPackage ../development/ocaml-modules/opam-file-format { };
+
+        opam-format = callPackage ../development/ocaml-modules/opam-format { };
+
+        opam-repository = callPackage ../development/ocaml-modules/opam-repository { };
+
+        opam-solver = callPackage ../development/ocaml-modules/opam-solver { };
+
+        opam-state = callPackage ../development/ocaml-modules/opam-state { };
+
+        opium = callPackage ../development/ocaml-modules/opium { };
+
+        opti = callPackage ../development/ocaml-modules/opti { };
+
+        optint = callPackage ../development/ocaml-modules/optint { };
+
+        opus = callPackage ../development/ocaml-modules/opus { };
+
+        ordering = callPackage ../development/ocaml-modules/ordering { };
+
+        osdp = callPackage ../development/ocaml-modules/osdp { };
+
+        oseq = callPackage ../development/ocaml-modules/oseq { };
+
+        otfed = callPackage ../development/ocaml-modules/otfed { };
+
+        otfm = callPackage ../development/ocaml-modules/otfm { };
+
+        otoml = callPackage ../development/ocaml-modules/otoml { };
+
+        otr = callPackage ../development/ocaml-modules/otr { };
+
+        oui = callPackage ../development/ocaml-modules/oui { };
+
+        ounit = callPackage ../development/ocaml-modules/ounit { };
+
+        ounit2 = callPackage ../development/ocaml-modules/ounit2 { };
+
+        owee = callPackage ../development/ocaml-modules/owee { };
+
+        owl = callPackage ../development/ocaml-modules/owl { };
+
+        owl-base = callPackage ../development/ocaml-modules/owl-base { };
+
+        oxenstored = callPackage ../development/ocaml-modules/oxenstored {
+          xen = pkgs.xen.override {
+            ocamlPackages = self;
+          };
+        };
+
+        ### P ###
+
+        pacomb = callPackage ../development/ocaml-modules/pacomb { };
+
+        paf = callPackage ../development/ocaml-modules/paf { };
+
+        paf-cohttp = callPackage ../development/ocaml-modules/paf/cohttp.nix {
+          cohttp-lwt = cohttp-lwt_5_3;
+        };
+
+        parany = callPackage ../development/ocaml-modules/parany { };
+
+        parmap = callPackage ../development/ocaml-modules/parmap { };
+
+        parse-argv = callPackage ../development/ocaml-modules/parse-argv { };
+
+        patch = callPackage ../development/ocaml-modules/patch { };
+
+        path_glob = callPackage ../development/ocaml-modules/path_glob { };
+
+        patricia-tree = callPackage ../development/ocaml-modules/patricia-tree { };
+
+        pbkdf = callPackage ../development/ocaml-modules/pbkdf { };
+
+        pbrt = callPackage ../development/ocaml-modules/pbrt { };
+
+        pbrt_services = callPackage ../development/ocaml-modules/pbrt/services.nix { };
+
+        pbrt_yojson = callPackage ../development/ocaml-modules/pbrt/yojson.nix { };
+
+        pcre2 = callPackage ../development/ocaml-modules/pcre2 {
+          inherit (pkgs) pcre2;
+        };
+
+        pcap-format = callPackage ../development/ocaml-modules/pcap-format { };
+
+        pecu = callPackage ../development/ocaml-modules/pecu { };
+
+        pgocaml = callPackage ../development/ocaml-modules/pgocaml { };
+
+        pgocaml_ppx = callPackage ../development/ocaml-modules/pgocaml/ppx.nix { };
+
+        pgsolver = callPackage ../development/ocaml-modules/pgsolver { };
+
+        pgx = callPackage ../development/ocaml-modules/pgx { };
+
+        pgx_eio = callPackage ../development/ocaml-modules/pgx/eio.nix { };
+
+        pgx_lwt = callPackage ../development/ocaml-modules/pgx/lwt.nix { };
+
+        pgx_lwt_unix = callPackage ../development/ocaml-modules/pgx/lwt_unix.nix { };
+
+        phylogenetics = callPackage ../development/ocaml-modules/phylogenetics { };
+
+        piaf = callPackage ../development/ocaml-modules/piaf { };
+
+        picasso = callPackage ../development/ocaml-modules/picasso { };
+
+        piqi = callPackage ../development/ocaml-modules/piqi { };
+
+        piqi-ocaml = callPackage ../development/ocaml-modules/piqi-ocaml { };
+
+        plotkicadsch = callPackage ../development/ocaml-modules/plotkicadsch {
+          cmdliner = cmdliner_1;
+          inherit (pkgs) coreutils imagemagick;
+        };
+
+        poll = callPackage ../development/ocaml-modules/poll { };
+
+        polynomial = callPackage ../development/ocaml-modules/polynomial { };
+
+        portaudio = callPackage ../development/ocaml-modules/portaudio {
+          inherit (pkgs) portaudio;
+        };
+
+        posix-base = callPackage ../development/ocaml-modules/posix/base.nix { };
+
+        posix-errno = callPackage ../development/ocaml-modules/posix/errno.nix { };
+
+        posix-math2 = callPackage ../development/ocaml-modules/posix/math2.nix { };
+
+        posix-socket = callPackage ../development/ocaml-modules/posix/socket.nix { };
+
+        posix-time2 = callPackage ../development/ocaml-modules/posix/time2.nix { };
+
+        posix-types = callPackage ../development/ocaml-modules/posix/types.nix { };
+
+        postgresql = callPackage ../development/ocaml-modules/postgresql {
+          inherit (pkgs) libpq;
+        };
+
+        pp = callPackage ../development/ocaml-modules/pp { };
+
+        pp_loc = callPackage ../development/ocaml-modules/pp_loc { };
+
+        pprint = callPackage ../development/ocaml-modules/pprint { };
+
+        ppx_bap = callPackage ../development/ocaml-modules/ppx_bap { };
+
+        ppx_bitstring = callPackage ../development/ocaml-modules/bitstring/ppx.nix { };
+
+        ppx_blob = callPackage ../development/ocaml-modules/ppx_blob { };
+
+        ppx_cstruct = callPackage ../development/ocaml-modules/cstruct/ppx.nix { };
+
+        ppx_derivers = callPackage ../development/ocaml-modules/ppx_derivers { };
+
+        ppx_deriving = callPackage ../development/ocaml-modules/ppx_deriving { };
+
+        ppx_deriving_cmdliner = callPackage ../development/ocaml-modules/ppx_deriving_cmdliner {
+          cmdliner = cmdliner_1;
+        };
+
+        ppx_deriving_encoding = callPackage ../development/ocaml-modules/ppx_deriving_encoding { };
+
+        ppx_deriving_hash = callPackage ../development/ocaml-modules/ppx_deriving_hash { };
+
+        ppx_deriving_protobuf = callPackage ../development/ocaml-modules/ppx_deriving_protobuf { };
+
+        ppx_deriving_qcheck = callPackage ../development/ocaml-modules/qcheck/ppx_deriving_qcheck.nix { };
+
+        ppx_deriving_rpc = callPackage ../development/ocaml-modules/ppx_deriving_rpc { };
+
+        ppx_deriving_variant_string =
+          callPackage ../development/ocaml-modules/ppx_deriving_variant_string
+            { };
+
+        ppx_deriving_yaml = callPackage ../development/ocaml-modules/ppx_deriving_yaml {
+          mdx = mdx.override { inherit logs; };
+        };
+
+        ppx_deriving_yojson = callPackage ../development/ocaml-modules/ppx_deriving_yojson { };
+
+        ppx_expect_nobase = callPackage ../development/ocaml-modules/ppx_expect_nobase { };
+
+        ppx_gen_rec = callPackage ../development/ocaml-modules/ppx_gen_rec { };
+
+        ppx_import = callPackage ../development/ocaml-modules/ppx_import { };
+
+        ppx_inline_test_nobase = callPackage ../development/ocaml-modules/ppx_inline_test_nobase { };
+
+        ppx_irmin = callPackage ../development/ocaml-modules/irmin/ppx.nix { };
+
+        ppx_lun = callPackage ../development/ocaml-modules/lun/ppx.nix { };
+
+        ppx_marshal = callPackage ../development/ocaml-modules/ppx_marshal { };
+
+        ppx_marshal_ext = callPackage ../development/ocaml-modules/ppx_marshal_ext { };
+
+        ppx_mikmatch = callPackage ../development/ocaml-modules/ppx_mikmatch { };
+
+        ppx_monad = callPackage ../development/ocaml-modules/ppx_monad { };
+
+        ppx_protocol_conv = callPackage ../development/ocaml-modules/ppx_protocol_conv { };
+
+        ppx_repr = callPackage ../development/ocaml-modules/repr/ppx.nix { };
+
+        ppx_show = callPackage ../development/ocaml-modules/ppx_show { };
+
+        ppx_tools = callPackage ../development/ocaml-modules/ppx_tools { };
+
+        ppx_tools_versioned = callPackage ../development/ocaml-modules/ppx_tools_versioned { };
+
+        ppx_windtrap = callPackage ../development/ocaml-modules/windtrap/ppx.nix { };
+
+        ppx_yojson_conv = callPackage ../development/ocaml-modules/ppx_yojson_conv { };
+
+        ppx_yojson_conv_lib = callPackage ../development/ocaml-modules/ppx_yojson_conv_lib { };
+
+        ppxlib = callPackage ../development/ocaml-modules/ppxlib { };
+
+        pratter = callPackage ../development/ocaml-modules/pratter { };
+
+        prelude = callPackage ../development/ocaml-modules/prelude { };
+
+        prettym = callPackage ../development/ocaml-modules/prettym { };
+
+        printbox = callPackage ../development/ocaml-modules/printbox { };
+
+        printbox-text = callPackage ../development/ocaml-modules/printbox/text.nix { };
+
+        process = callPackage ../development/ocaml-modules/process { };
+
+        processor = callPackage ../development/ocaml-modules/processor { };
+
+        prometheus = callPackage ../development/ocaml-modules/prometheus { };
+
+        prometheus-app = callPackage ../development/ocaml-modules/prometheus/app.nix { };
+
+        progress = callPackage ../development/ocaml-modules/progress { };
+
+        promise_jsoo = callPackage ../development/ocaml-modules/promise_jsoo { };
+
+        psmt2-frontend = callPackage ../development/ocaml-modules/psmt2-frontend { };
+
+        psq = callPackage ../development/ocaml-modules/psq { };
+
+        ptime = callPackage ../development/ocaml-modules/ptime { };
+
+        ptmap = callPackage ../development/ocaml-modules/ptmap { };
+
+        ptset = callPackage ../development/ocaml-modules/ptset { };
+
+        pulseaudio = callPackage ../development/ocaml-modules/pulseaudio {
+          inherit (pkgs) pulseaudio;
+        };
+
+        pure-html = callPackage ../development/ocaml-modules/dream-html/pure.nix { };
+
+        pure-splitmix = callPackage ../development/ocaml-modules/pure-splitmix { };
+
+        pyml = callPackage ../development/ocaml-modules/pyml { };
+
+        ### Q ###
+
+        qcheck = callPackage ../development/ocaml-modules/qcheck { };
+
+        qcheck-alcotest = callPackage ../development/ocaml-modules/qcheck/alcotest.nix { };
+
+        qcheck-core = callPackage ../development/ocaml-modules/qcheck/core.nix { };
+
+        qcheck-lin = callPackage ../development/ocaml-modules/qcheck/lin.nix { };
+
+        qcheck-multicoretests-util =
+          callPackage ../development/ocaml-modules/qcheck/multicoretests-util.nix
+            { };
+
+        qcheck-ounit = callPackage ../development/ocaml-modules/qcheck/ounit.nix { };
+
+        qcheck-stm = callPackage ../development/ocaml-modules/qcheck/stm.nix { };
+
+        qtest = callPackage ../development/ocaml-modules/qtest { };
+
+        ### R ###
+
+        randomconv = callPackage ../development/ocaml-modules/randomconv { };
+
+        raylib = callPackage ../development/ocaml-modules/raylib { };
+
+        raygui = callPackage ../development/ocaml-modules/raylib/raygui.nix { };
+
+        rdbg = callPackage ../development/ocaml-modules/rdbg { };
+
+        re = callPackage ../development/ocaml-modules/re { };
+
+        react = callPackage ../development/ocaml-modules/react { };
+
+        reactivedata = callPackage ../development/ocaml-modules/reactivedata { };
+
+        readline = callPackage ../development/ocaml-modules/readline {
+          readline = pkgs.readline;
+        };
+
+        reanalyze = callPackage ../development/tools/ocaml/reanalyze { };
+
+        reason = callPackage ../development/compilers/reason { };
+
+        reason-native = lib.recurseIntoAttrs (callPackage ../development/ocaml-modules/reason-native { });
+
+        reason-react = callPackage ../development/ocaml-modules/reason-react { };
+        reason-react-ppx = callPackage ../development/ocaml-modules/reason-react/ppx.nix { };
+
+        rebez = callPackage ../development/ocaml-modules/rebez { };
+
+        redis = callPackage ../development/ocaml-modules/redis/default.nix { };
+
+        redis-lwt = callPackage ../development/ocaml-modules/redis/lwt.nix { };
+
+        reperf = callPackage ../development/ocaml-modules/reperf { };
+
+        repr = callPackage ../development/ocaml-modules/repr { };
+
+        res = callPackage ../development/ocaml-modules/res { };
+
+        resource-pooling = callPackage ../development/ocaml-modules/resource-pooling { };
+
+        result = callPackage ../development/ocaml-modules/ocaml-result { };
+
+        rfc7748 = callPackage ../development/ocaml-modules/rfc7748 { };
+
+        ringo = callPackage ../development/ocaml-modules/ringo { };
+
+        rio = callPackage ../development/ocaml-modules/rio { };
+
+        rock = callPackage ../development/ocaml-modules/rock { };
+
+        rope = callPackage ../development/ocaml-modules/rope { };
+
+        rosetta = callPackage ../development/ocaml-modules/rosetta { };
+
+        routes = callPackage ../development/ocaml-modules/routes { };
+
+        rpclib = callPackage ../development/ocaml-modules/rpclib { };
+
+        rpclib-lwt = callPackage ../development/ocaml-modules/rpclib/lwt.nix { };
+
+        rresult = callPackage ../development/ocaml-modules/rresult { };
+
+        rtop = callPackage ../development/compilers/reason/rtop.nix { };
+
+        rusage = callPackage ../development/ocaml-modules/rusage { };
+
+        ### S ###
+
+        safepass = callPackage ../development/ocaml-modules/safepass { };
+
+        sail = callPackage ../development/ocaml-modules/sail { };
+
+        samplerate = callPackage ../development/ocaml-modules/samplerate { };
+
+        saturn = callPackage ../development/ocaml-modules/saturn { };
+
+        saturn_lockfree = callPackage ../development/ocaml-modules/saturn/lockfree.nix { };
+
+        sawja = callPackage ../development/ocaml-modules/sawja { };
+
+        scfg = callPackage ../development/ocaml-modules/scfg { };
+
+        secp256k1 = callPackage ../development/ocaml-modules/secp256k1 {
+          inherit (pkgs) secp256k1;
+        };
+
+        secp256k1-internal = callPackage ../development/ocaml-modules/secp256k1-internal { };
+
+        sedlex = callPackage ../development/ocaml-modules/sedlex { };
+
+        sel = callPackage ../development/ocaml-modules/sel { };
+
+        semaphore-compat = callPackage ../development/ocaml-modules/semaphore-compat { };
+
+        semver = callPackage ../development/ocaml-modules/semver { };
+
+        sendmail = callPackage ../development/ocaml-modules/colombe/sendmail.nix { };
+
+        seq = callPackage ../development/ocaml-modules/seq { };
+
+        seqes = callPackage ../development/ocaml-modules/seqes { };
+
+        sha = callPackage ../development/ocaml-modules/sha { };
+
+        shared-memory-ring = callPackage ../development/ocaml-modules/shared-memory-ring { };
+
+        shared-memory-ring-lwt = callPackage ../development/ocaml-modules/shared-memory-ring/lwt.nix { };
+
+        shine = callPackage ../development/ocaml-modules/shine {
+          inherit (pkgs) shine;
+        };
+
+        simple-diff = callPackage ../development/ocaml-modules/simple-diff { };
+
+        slug = callPackage ../development/ocaml-modules/slug { };
+
+        smtml = callPackage ../development/ocaml-modules/smtml {
+          mdx = mdx.override { inherit logs; };
+        };
+
+        sosa = callPackage ../development/ocaml-modules/sosa { };
+
+        soundtouch = callPackage ../development/ocaml-modules/soundtouch {
+          inherit (pkgs) soundtouch;
+        };
+
+        spdx_licenses = callPackage ../development/ocaml-modules/spdx_licenses { };
+
+        speex = callPackage ../development/ocaml-modules/speex {
+          inherit (pkgs) speex;
+        };
+
+        spelll = callPackage ../development/ocaml-modules/spelll { };
+
+        spices = callPackage ../development/ocaml-modules/spices { };
+
+        sqlite3 = callPackage ../development/ocaml-modules/sqlite3 { };
+
+        srt = callPackage ../development/ocaml-modules/srt {
+          inherit (pkgs) srt;
+        };
+
+        ssl = callPackage ../development/ocaml-modules/ssl { };
+
+        stdcompat = callPackage ../development/ocaml-modules/stdcompat { };
+
+        stdint = callPackage ../development/ocaml-modules/stdint { };
+
+        stdlib-random = callPackage ../development/ocaml-modules/stdlib-random { };
+
+        stdlib-shims = callPackage ../development/ocaml-modules/stdlib-shims { };
+
+        stdune = callPackage ../development/ocaml-modules/stdune { };
+
+        stog = callPackage ../applications/misc/stog { };
+        stog_asy = callPackage ../applications/misc/stog/asy.nix { };
+        stog_markdown = callPackage ../applications/misc/stog/markdown.nix { };
+
+        streaming = callPackage ../development/ocaml-modules/streaming { };
+
+        stringext = callPackage ../development/ocaml-modules/stringext { };
+
+        superbol-studio-oss = callPackage ../development/ocaml-modules/superbol-studio-oss { };
+
+        swhid_core = callPackage ../development/ocaml-modules/swhid_core { };
+
+        symex = callPackage ../development/ocaml-modules/symex { };
+
+        synchronizer = callPackage ../development/ocaml-modules/synchronizer { };
+
+        syslog = callPackage ../development/ocaml-modules/syslog { };
+
+        syslog-message = callPackage ../development/ocaml-modules/syslog-message { };
+
+        systemd = callPackage ../development/ocaml-modules/systemd { };
+
+        ### T ###
+
+        taglib = callPackage ../development/ocaml-modules/taglib {
+          inherit (pkgs) taglib_1;
+        };
+
+        tar = callPackage ../development/ocaml-modules/tar { };
+
+        tar-unix = callPackage ../development/ocaml-modules/tar/unix.nix {
+          inherit (pkgs) git;
+        };
+
+        tar-eio = callPackage ../development/ocaml-modules/tar/eio.nix { };
+
+        tcpip = callPackage ../development/ocaml-modules/tcpip { };
+
+        tcs-lib = callPackage ../development/ocaml-modules/tcs-lib { };
+
+        tdigest = callPackage ../development/ocaml-modules/tdigest { };
+
+        telegraml = callPackage ../development/ocaml-modules/telegraml { };
+
+        telemetry = callPackage ../development/ocaml-modules/telemetry { };
+
+        terminal = callPackage ../development/ocaml-modules/terminal { };
+
+        terminal_size = callPackage ../development/ocaml-modules/terminal_size { };
+
+        terml = callPackage ../development/ocaml-modules/terml { };
+
+        testo = callPackage ../development/ocaml-modules/testo { };
+
+        testo-diff = callPackage ../development/ocaml-modules/testo/diff.nix { };
+
+        testo-util = callPackage ../development/ocaml-modules/testo/util.nix { };
+
+        tezos-base58 = callPackage ../development/ocaml-modules/tezos-base58 { };
+
+        tezt = callPackage ../development/ocaml-modules/tezt { };
+
+        theora = callPackage ../development/ocaml-modules/theora { };
+
+        thread-table = callPackage ../development/ocaml-modules/thread-table { };
+
+        thumper = callPackage ../development/ocaml-modules/thumper { };
+
+        timed = callPackage ../development/ocaml-modules/timed { };
+
+        timedesc = callPackage ../development/ocaml-modules/timedesc { };
+        timedesc-tzdb = callPackage ../development/ocaml-modules/timedesc/tzdb.nix { };
+        timedesc-tzlocal = callPackage ../development/ocaml-modules/timedesc/tzlocal.nix { };
+
+        tiny_httpd = callPackage ../development/ocaml-modules/tiny_httpd { };
+
+        tls = callPackage ../development/ocaml-modules/tls { };
+
+        tls-async = callPackage ../development/ocaml-modules/tls/async.nix { };
+
+        tls-eio = callPackage ../development/ocaml-modules/tls/eio.nix { };
+
+        tls-lwt = callPackage ../development/ocaml-modules/tls/lwt.nix { };
+
+        tls-miou-unix = callPackage ../development/ocaml-modules/tls/miou-unix.nix { };
+
+        tls-mirage = callPackage ../development/ocaml-modules/tls/mirage.nix { };
+
+        toffee = callPackage ../development/ocaml-modules/mosaic/toffee.nix { };
+
+        toml = callPackage ../development/ocaml-modules/toml { };
+
+        top-closure = callPackage ../development/ocaml-modules/top-closure { };
+
+        topkg = callPackage ../development/ocaml-modules/topkg { };
+
+        trace = callPackage ../development/ocaml-modules/trace { };
+
+        trace-tef = callPackage ../development/ocaml-modules/trace/tef.nix { };
+
+        trie = callPackage ../development/ocaml-modules/trie { };
+
+        tsdl = callPackage ../development/ocaml-modules/tsdl { };
+
+        tsdl-image = callPackage ../development/ocaml-modules/tsdl-image { };
+
+        tsdl-mixer = callPackage ../development/ocaml-modules/tsdl-mixer { };
+
+        tsdl-ttf = callPackage ../development/ocaml-modules/tsdl-ttf { };
+
+        tsort = callPackage ../development/ocaml-modules/tsort { };
+
+        tty = callPackage ../development/ocaml-modules/tty { };
+
+        tuntap = callPackage ../development/ocaml-modules/tuntap { };
+
+        tw = callPackage ../development/ocaml-modules/tw { };
+
+        twt = callPackage ../development/ocaml-modules/twt { };
+
+        typegist = callPackage ../development/ocaml-modules/typegist { };
+
+        type_eq = callPackage ../development/ocaml-modules/type_eq { };
+
+        type_id = callPackage ../development/ocaml-modules/type_id { };
+
+        tyre = callPackage ../development/ocaml-modules/tyre { };
+
+        tyxml = callPackage ../development/ocaml-modules/tyxml { };
+
+        tyxml-lwd = callPackage ../development/ocaml-modules/lwd/tyxml-lwd.nix { };
+
+        ### U ###
+
+        ubase = callPackage ../development/ocaml-modules/ubase { };
+
+        uchar = callPackage ../development/ocaml-modules/uchar { };
+
+        uecc = callPackage ../development/ocaml-modules/uecc { };
+
+        ulex = callPackage ../development/ocaml-modules/ulex { };
+
+        unionFind = callPackage ../development/ocaml-modules/unionFind { };
+
+        unisim_archisec = callPackage ../development/ocaml-modules/unisim_archisec { };
+
+        unix-errno = callPackage ../development/ocaml-modules/unix-errno { };
+
+        unstrctrd = callPackage ../development/ocaml-modules/unstrctrd { };
+
+        uri = callPackage ../development/ocaml-modules/uri { };
+
+        uri-sexp = callPackage ../development/ocaml-modules/uri/sexp.nix { };
+
+        uring = callPackage ../development/ocaml-modules/uring { };
+
+        utcp = callPackage ../development/ocaml-modules/utcp { };
+
+        utop = callPackage ../development/tools/ocaml/utop { };
+
+        uucd = callPackage ../development/ocaml-modules/uucd { };
+
+        uucp = callPackage ../development/ocaml-modules/uucp { };
+
+        uuidm = callPackage ../development/ocaml-modules/uuidm { };
+
+        uunf = callPackage ../development/ocaml-modules/uunf { };
+
+        uuseg = callPackage ../development/ocaml-modules/uuseg { };
+
+        uutf = callPackage ../development/ocaml-modules/uutf { };
+
+        uuuu = callPackage ../development/ocaml-modules/uuuu { };
+
+        ### V ###
+
+        vchan = callPackage ../development/ocaml-modules/vchan { };
+
+        vdom = callPackage ../development/ocaml-modules/vdom { };
+
+        vector = callPackage ../development/ocaml-modules/vector { };
+
+        vg = callPackage ../development/ocaml-modules/vg { };
+
+        visitors = callPackage ../development/ocaml-modules/visitors { };
+
+        vlq = callPackage ../development/ocaml-modules/vlq { };
+
+        vorbis = callPackage ../development/ocaml-modules/vorbis { };
+
+        vpl-core = callPackage ../development/ocaml-modules/vpl-core { };
+
+        ### W ###
+
+        wasm = callPackage ../development/ocaml-modules/wasm { };
+
+        wasm_of_ocaml-compiler = callPackage ../development/tools/ocaml/js_of_ocaml/compiler-wasm.nix { };
+
+        wayland = callPackage ../development/ocaml-modules/wayland { };
+
+        webbrowser = callPackage ../development/ocaml-modules/webbrowser { };
+
+        webmachine = callPackage ../development/ocaml-modules/webmachine { };
+
+        windtrap = callPackage ../development/ocaml-modules/windtrap { };
+
+        wtf8 = callPackage ../development/ocaml-modules/wtf8 { };
+
+        ### X ###
+
+        x509 = callPackage ../development/ocaml-modules/x509 { };
+
+        xdg = callPackage ../development/ocaml-modules/xdg { };
+
+        xenstore = callPackage ../development/ocaml-modules/xenstore { };
+
+        xenstore-tool = callPackage ../development/ocaml-modules/xenstore-tool { };
+
+        xenstore_transport = callPackage ../development/ocaml-modules/xenstore_transport { };
+
+        xkbcommon = callPackage ../development/ocaml-modules/xkbcommon { };
+
+        xml-light = callPackage ../development/ocaml-modules/xml-light { };
+
+        xmlm = callPackage ../development/ocaml-modules/xmlm { };
+
+        xmlplaylist = callPackage ../development/ocaml-modules/xmlplaylist { };
+
+        xtmpl = callPackage ../development/ocaml-modules/xtmpl { };
+
+        xtmpl_ppx = callPackage ../development/ocaml-modules/xtmpl/ppx.nix { };
+
+        xxhash = callPackage ../development/ocaml-modules/xxhash/default.nix { };
+
+        ### Y ###
+
+        yaml = callPackage ../development/ocaml-modules/yaml { };
+
+        yaml-sexp = callPackage ../development/ocaml-modules/yaml/yaml-sexp.nix { };
+
+        yamlx = callPackage ../development/ocaml-modules/yamlx { };
+
+        yojson = callPackage ../development/ocaml-modules/yojson { };
+
+        yojson_2 = yojson.overrideAttrs (_: {
+          version = "2.2.2";
+          __intentionallyOverridingVersion = true;
+        });
+
+        yuscii = callPackage ../development/ocaml-modules/yuscii { };
+
+        yuujinchou = callPackage ../development/ocaml-modules/yuujinchou { };
+
+        ### Z ###
+
+        z3 = callPackage ../development/ocaml-modules/z3 {
+          inherit (pkgs) z3;
+        };
+
+        zarith = callPackage ../development/ocaml-modules/zarith { };
+
+        zed = callPackage ../development/ocaml-modules/zed { };
+
+        zelus = callPackage ../development/ocaml-modules/zelus { };
+
+        zelus-gtk = callPackage ../development/ocaml-modules/zelus-gtk { };
+
+        zipc = callPackage ../development/ocaml-modules/zipc { };
+
+        zmq = callPackage ../development/ocaml-modules/zmq { };
+
+        zmq-lwt = callPackage ../development/ocaml-modules/zmq/lwt.nix { };
+
+        ### _ ###
+
+        _0install-solver = callPackage ../development/ocaml-modules/0install-solver { };
+
+        ### Exceptional packages kept out of order ###
+
+        # Libs
+
+        buildDunePackage = callPackage ../build-support/ocaml/dune.nix { };
+
+        buildOasisPackage = callPackage ../build-support/ocaml/oasis.nix { };
+
+        buildTopkgPackage = callPackage ../build-support/ocaml/topkg.nix { };
+
+        # Apps from all-packages, to be eventually removed
+
+        google-drive-ocamlfuse = callPackage ../applications/networking/google-drive-ocamlfuse { };
+
+        ### End ###
+
+      }
+      // lib.optionalAttrs config.allowAliases {
+        biocaml = throw "biocaml has been removed"; # 2025-06-04
+        chacha = throw "chacha has been removed because it has been marked as broken since at least November 2024. It is now vendored inside mirage-crypto, consider using that instead."; # Added 2025-10-11
+        cmdliner_1_1 = cmdliner_1; # Added 2026-01-28
+        dune_2 = pkgs.dune_2; # Added 2025-12-08
+        dune_3 = pkgs.dune_3; # Added 2025-12-08
+        gd4o = throw "ocamlPackages.gd4o is not maintained, use ocamlPackages.gd instead";
+        hol_light = pkgs.hol_light; # Added 2026-06-02
+        lablgtk-extras = throw "lablgtk-extras has been removed as it depends on sourceview2, which has been removed from nixpkgs"; # Added 2026-08-11
+        luv-0-5-12 = luv.overrideAttrs (_: {
+          # Added 2026-08-11
+          version = "0.5.12";
+          __intentionallyOverridingVersion = true;
+        });
+        mirage-bootvar-unix = throw "ocamlPackages.mirage-bootvar-unix has been removed, superseded by ocamlPackages.mirage-bootvar"; # Added 2026-08-18
+        mirage-bootvar-xen = throw "ocamlPackages.mirage-bootvar-xen has been removed, superseded by ocamlPackages.mirage-bootvar"; # Added 2026-08-18
+        notty = throw "2026-05-05: notty is no longer maintained, use notty-community instead";
+        ocaml-freestanding = throw "ocamlPackages.ocaml-freestanding has been removed due to being broken for more than a year; see RFC 180"; # Added 2026-02-05
+        ocaml-vdom = throw "2023-10-09: ocamlPackages.ocaml-vdom was renamed to ocamlPackages.vdom";
+        ocaml_lwt = throw "ocamlPackages.ocaml_lwt has been renamed to ocamlPackages.lwt"; # Added 2025-12-05
+        ocaml_mysql = throw "ocamlPackages.ocaml_mysql is not maintained, use ocamlPackages.mariadb instead";
+        ocaml_sqlite3 = sqlite3; # Added 2026-08-21
+        ocamlfuse = throw "ocamlPackages.ocamlfuse has been removed as it depends on fuse2";
+        ocamlgraph_gtk = throw "ocamlPackages.ocamlgraph_gtk has been removed as it depends onlibgnomecanvas, which has been removed from Nixpkgs. Consider using ocamlPackages.ocamlgraph instead."; # Added 2026-07-23
+        torch = throw "ocamlPackages.torch has been removed due to being broken for more than a year; see RFC 180"; # Added 2026-02-05
+      }
+    )).overrideScope
+      liftJaneStreet;
+
+in
+let
+  inherit (pkgs) callPackage;
+in
+rec {
   inherit mkOcamlPackages;
-
-  ocamlPackages_4_00_1 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.00.1.nix { });
-
-  ocamlPackages_4_01_0 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.01.0.nix { });
-
-  ocamlPackages_4_02 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.02.nix { });
-
-  ocamlPackages_4_03 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.03.nix { });
-
-  ocamlPackages_4_04 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.04.nix { });
-
-  ocamlPackages_4_05 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.05.nix { });
-
-  ocamlPackages_4_06 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.06.nix { });
-
-  ocamlPackages_4_07 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.07.nix { });
-
-  ocamlPackages_4_08 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.08.nix { });
 
   ocamlPackages_4_09 = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.09.nix { });
 
@@ -2032,13 +2468,40 @@ in let inherit (pkgs) callPackage; in rec
 
   ocamlPackages_5_2 = mkOcamlPackages (callPackage ../development/compilers/ocaml/5.2.nix { });
 
-  ocamlPackages_latest = ocamlPackages_5_2;
+  ocamlPackages_5_3 = mkOcamlPackages (callPackage ../development/compilers/ocaml/5.3.nix { });
 
-  ocamlPackages = ocamlPackages_5_1;
+  ocamlPackages_5_4 = mkOcamlPackages (callPackage ../development/compilers/ocaml/5.4.nix { });
+
+  ocamlPackages_5_5 = mkOcamlPackages (callPackage ../development/compilers/ocaml/5.5.nix { });
+
+  ocamlPackages_latest = ocamlPackages_5_5;
+
+  ocamlPackages = ocamlPackages_5_5;
 
   # We still have packages that rely on unsafe-string, which is deprecated in OCaml 4.06.0.
   # Below are aliases for porting them to the latest versions of the OCaml 4 series.
-  ocamlPackages_4_14_unsafe_string = mkOcamlPackages (callPackage ../development/compilers/ocaml/4.14.nix {
-    unsafeStringSupport = true;
-  });
+  ocamlPackages_4_14_unsafe_string = mkOcamlPackages (
+    callPackage ../development/compilers/ocaml/4.14.nix {
+      unsafeStringSupport = true;
+    }
+  );
+}
+// lib.optionalAttrs config.allowAliases {
+  ocamlPackages_4_00_1 = throw "ocamlPackages_4_00_1 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_01_0 = throw "ocamlPackages_4_01_0 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_02 = throw "ocamlPackages_4_02 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_03 = throw "ocamlPackages_4_03 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_04 = throw "ocamlPackages_4_04 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_05 = throw "ocamlPackages_4_05 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_06 = throw "ocamlPackages_4_06 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_07 = throw "ocamlPackages_4_07 has been removed. Please use a newer version of OCaml.";
+
+  ocamlPackages_4_08 = throw "ocamlPackages_4_08 has been removed. Please use a newer version of OCaml.";
 }

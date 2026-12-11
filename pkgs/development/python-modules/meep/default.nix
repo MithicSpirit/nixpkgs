@@ -14,12 +14,11 @@
   fftw,
   hdf5-mpi,
   swig,
-  gsl,
   harminv,
   libctl,
-  libGDSII,
-  openssh,
+  libgdsii,
   guile,
+  mpb,
   python,
   numpy,
   scipy,
@@ -28,29 +27,24 @@
   cython,
   autograd,
   mpi4py,
+  distutils,
 }:
 
 assert !blas.isILP64;
 assert !lapack.isILP64;
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "meep";
-  version = "1.29.0";
+  version = "1.36.0";
 
   src = fetchFromGitHub {
     owner = "NanoComp";
-    repo = pname;
-    rev = "refs/tags/v${version}";
-    hash = "sha256-TB85obdk8pSWRaz3+3I6P6+dQtCHosWHRnKGck/wG9Q=";
+    repo = "meep";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-Xkfq6We8WlNEEctLqOxPJGv5hvMvshkLFy6Q5CzS7Jg=";
   };
 
-  format = "other";
-
-  # https://github.com/NanoComp/meep/issues/2819
-  postPatch = lib.optionalString (!pythonOlder "3.12") ''
-    substituteInPlace configure.ac doc/docs/setup.py python/visualization.py \
-      --replace-fail "distutils" "setuptools._distutils"
-  '';
+  pyproject = false;
 
   # MPI is needed in nativeBuildInputs too, otherwise MPI libs will be missing
   # at runtime
@@ -63,44 +57,43 @@ buildPythonPackage rec {
   ];
 
   buildInputs = [
-    gsl
     blas
     lapack
     fftw
     hdf5-mpi
     harminv
     libctl
-    libGDSII
+    libgdsii
     guile
-    gsl
+    mpb
   ];
 
-  propagatedBuildInputs =
-    [
-      mpi
-      numpy
-      scipy
-      matplotlib
-      h5py-mpi
-      cython
-      autograd
-      mpi4py
-    ]
-    ++ lib.optionals (!pythonOlder "3.12") [
-      setuptools # used in python/visualization.py
-    ];
+  propagatedBuildInputs = [ mpi ];
+
+  dependencies = [
+    numpy
+    scipy
+    matplotlib
+    h5py-mpi
+    cython
+    autograd
+    mpi4py
+  ]
+  ++ lib.optionals (!pythonOlder "3.12") [
+    setuptools # used in python/visualization.py
+    distutils
+  ];
 
   propagatedUserEnvPkgs = [ mpi ];
 
   dontUseSetuptoolsBuild = true;
   dontUsePipInstall = true;
-  dontUseSetuptoolsCheck = true;
 
   enableParallelBuilding = true;
 
   preConfigure = ''
     export HDF5_MPI=ON
-    export PYTHON=${python}/bin/${python.executable};
+    export PYTHON=${python.interpreter};
   '';
 
   configureFlags = [
@@ -122,10 +115,11 @@ buildPythonPackage rec {
     (calls `sim.run()`), as only then MPI will be initialised and MPI linking
     errors can be caught.
   */
-  doCheck = true;
   nativeCheckInputs = [
     mpiCheckPhaseHook
-    openssh
+  ];
+  pythonImportsCheck = [
+    "meep.mpb"
   ];
   checkPhase = ''
     runHook preCheck
@@ -157,14 +151,14 @@ buildPythonPackage rec {
     runHook postCheck
   '';
 
-  meta = with lib; {
+  meta = {
     description = "Free finite-difference time-domain (FDTD) software for electromagnetic simulations";
     homepage = "https://meep.readthedocs.io/en/latest/";
-    license = licenses.gpl2Only;
-    platforms = platforms.linux;
-    maintainers = with maintainers; [
+    license = lib.licenses.gpl2Only;
+    platforms = lib.platforms.linux;
+    maintainers = with lib.maintainers; [
       sheepforce
       markuskowa
     ];
   };
-}
+})

@@ -4,7 +4,7 @@
   fetchFromGitHub,
 }:
 let
-  version = "0.23.1";
+  version = "0.26.0";
 in
 python3Packages.buildPythonApplication {
   pname = "toml-sort";
@@ -14,13 +14,13 @@ python3Packages.buildPythonApplication {
   src = fetchFromGitHub {
     owner = "pappasam";
     repo = "toml-sort";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-7V2WBZYAdsA4Tiy9/2UPOcThSNE3ZXM713j57KDCegk=";
+    tag = "v${version}";
+    hash = "sha256-NBHBCq79/g+cgjmq3Qom/xRZQHpJwPpLSdM/Fe7FX40=";
   };
 
   build-system = [ python3Packages.poetry-core ];
 
-  dependencies = [ python3Packages.tomlkit ];
+  dependencies = [ python3Packages.tomlrt ];
 
   nativeCheckInputs = [ python3Packages.pytestCheckHook ];
 

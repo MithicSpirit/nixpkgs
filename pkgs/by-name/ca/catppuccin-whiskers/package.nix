@@ -1,23 +1,37 @@
-{ lib, fetchFromGitHub, rustPlatform }:
-let version = "2.4.0";
-in rustPlatform.buildRustPackage {
+{
+  lib,
+  fetchFromGitHub,
+  rustPlatform,
+  nix-update-script,
+}:
+let
+  version = "2.10.0";
+in
+rustPlatform.buildRustPackage {
   pname = "catppuccin-whiskers";
   inherit version;
 
   src = fetchFromGitHub {
     owner = "catppuccin";
     repo = "whiskers";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-rbPr5eSs99nS70J785SWO7tVBdiX/S7XUNHuo3aOQU4=";
+    tag = "v${version}";
+    hash = "sha256-ca8wKCaE6S/Rqw2I1lDbNAlN/D1wHUgXzv7JIxgeOvk=";
   };
 
-  cargoHash = "sha256-T7dreELSHfJizfbJEvvgkOmkMwlOETZVUdLwRFJOJEo=";
+  cargoHash = "sha256-IxkNPl6GkNVb/71O7wHo9Ld9E42Rx0l3SJdb1J4NoOI=";
+
+  passthru.updateScript = nix-update-script { };
+
+  __structuredAttrs = true;
 
   meta = {
     homepage = "https://github.com/catppuccin/whiskers";
-    description = "A templating tool to simplify the creation of Catppuccin ports";
+    description = "Templating tool to simplify the creation of Catppuccin ports";
     license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ Name ];
+    maintainers = with lib.maintainers; [
+      Name
+      isabelroses
+    ];
     mainProgram = "whiskers";
   };
 }

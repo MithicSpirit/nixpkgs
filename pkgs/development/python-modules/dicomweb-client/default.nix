@@ -2,7 +2,9 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
-  pythonOlder,
+  fetchpatch2,
+  hatchling,
+  uv-dynamic-versioning,
   pytestCheckHook,
   pytest-localserver,
   numpy,
@@ -12,20 +14,33 @@
   retrying,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "dicomweb-client";
-  version = "0.59.1";
-  disabled = pythonOlder "3.6";
-  format = "setuptools";
+  version = "0.61.2";
+  pyproject = true;
 
   src = fetchFromGitHub {
     owner = "ImagingDataCommons";
-    repo = pname;
-    rev = "refs/tags/v${version}";
-    hash = "sha256-h9gFCBmutTGNJ3wP2AGPfiUtA49yywUlNKiSh/x9kFE=";
+    repo = "dicomweb-client";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-zFOnj8rzr2MUqcRFv9j7gXQHi9I7HwCmS1oNOKIkS5k=";
   };
 
-  propagatedBuildInputs = [
+  patches = [
+    # https://github.com/ImagingDataCommons/dicomweb-client/pull/131
+    (fetchpatch2 {
+      name = "pillow-13-compat";
+      url = "https://github.com/ImagingDataCommons/dicomweb-client/commit/b442dc9d65bdf99a4d0c7969ccbcd8dd21df52d6.patch";
+      hash = "sha256-JV9QOO1mQQ8FvVdB7bav+Fqcu3GZSHkiH/eVoAJLSoY=";
+    })
+  ];
+
+  build-system = [
+    hatchling
+    uv-dynamic-versioning
+  ];
+
+  dependencies = [
     numpy
     pillow
     pydicom
@@ -40,11 +55,12 @@ buildPythonPackage rec {
 
   pythonImportsCheck = [ "dicomweb_client" ];
 
-  meta = with lib; {
+  meta = {
     description = "Python client for DICOMweb RESTful services";
     homepage = "https://dicomweb-client.readthedocs.io";
-    license = licenses.mit;
-    maintainers = with maintainers; [ bcdarwin ];
+    changelog = "https://github.com/ImagingDataCommons/dicomweb-client/releases/tag/${finalAttrs.src.tag}";
+    license = lib.licenses.mit;
+    maintainers = with lib.maintainers; [ bcdarwin ];
     mainProgram = "dicomweb_client";
   };
-}
+})

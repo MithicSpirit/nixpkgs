@@ -1,46 +1,60 @@
-{ stdenv, lib, fetchFromGitHub, fetchpatch, ocaml, findlib, ocsigen-toolkit, pgocaml_ppx, safepass, yojson
-, cohttp-lwt-unix, eliom
-, resource-pooling
-, ocsigen-ppx-rpc
+{
+  buildDunePackage,
+  lib,
+  fetchFromGitHub,
+  ocsigen-toolkit,
+  pgocaml_ppx,
+  safepass,
+  yojson,
+  cohttp-lwt-unix,
+  eliom,
+  resource-pooling,
+  ocsigen-ppx-rpc,
+  ocsigen-dune-rules,
+  js_of_ocaml-ppx_deriving_json,
 }:
 
-stdenv.mkDerivation rec {
-  pname = "ocaml${ocaml.version}-ocsigen-start";
-  version = "6.2.0";
+buildDunePackage {
+  pname = "ocsigen-start";
+  version = "8.0.0+git-2026-11-01";
 
-  nativeBuildInputs = [ ocaml findlib eliom ];
-  buildInputs = [ ocsigen-ppx-rpc ];
-  propagatedBuildInputs = [ pgocaml_ppx safepass ocsigen-toolkit yojson resource-pooling cohttp-lwt-unix ];
+  minimalOCamlVersion = "5.3";
 
-  strictDeps = true;
-
-  patches = [ ./templates-dir.patch
-    # Compatibility with tyxml 4.6.x
-    (fetchpatch {
-       url = "https://github.com/ocsigen/ocsigen-start/commit/0b70506f94fcb2e06cb65ce0d6a28b9b84c695f3.patch";
-       hash = "sha256-p/VvIu9reI8lc9lxWiTrjZvn46vuF00QInYuWPtRVyk=";
-    })
+  nativeBuildInputs = [
+    eliom
+    ocsigen-dune-rules
+  ];
+  buildInputs = [
+    ocsigen-ppx-rpc
+    js_of_ocaml-ppx_deriving_json
+  ];
+  propagatedBuildInputs = [
+    pgocaml_ppx
+    safepass
+    ocsigen-toolkit
+    yojson
+    resource-pooling
+    cohttp-lwt-unix
   ];
 
   src = fetchFromGitHub {
     owner = "ocsigen";
     repo = "ocsigen-start";
-    rev = version;
-    hash = "sha256-i2nj/m1Ihb/bprtHvZh47/oK0v+aFNVH+A2CB4rrrPk=";
+    rev = "6a01579e13a2fb0dc0f8feb063b8aaeff4009450";
+    hash = "sha256-g1ruN8eNx1+PX0oA0uTB1wm5RMLsO8p4owJ2b9BJlDc=";
   };
 
-  preInstall = ''
-    mkdir -p $OCAMLFIND_DESTDIR
+  postInstall = ''
+    ln -s $OCAMLFIND_DESTDIR/eliom/templates $dev/eliom-distillery-templates
   '';
 
   meta = {
     homepage = "http://ocsigen.org/ocsigen-start";
     description = "Eliom application skeleton";
-    longDescription =''
-     An Eliom application skeleton, ready to use to build your own application with users, (pre)registration, notifications, etc.
-      '';
+    longDescription = ''
+      An Eliom application skeleton, ready to use to build your own application with users, (pre)registration, notifications, etc.
+    '';
     license = lib.licenses.lgpl21Only;
-    inherit (ocaml.meta) platforms;
     maintainers = [ lib.maintainers.gal_bolle ];
   };
 

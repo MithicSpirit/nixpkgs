@@ -2,45 +2,59 @@
   lib,
   buildPythonPackage,
   dbt-core,
-  fetchFromGitHub,
+  fetchPypi,
   pytestCheckHook,
-  pythonOlder,
-  setuptools,
+  hatchling,
+  keyring,
+  pycryptodome,
+  pyopenssl,
   snowflake-connector-python,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "dbt-snowflake";
-  version = "1.8.3";
+  version = "1.12.5";
   pyproject = true;
 
-  disabled = pythonOlder "3.7";
-
-  src = fetchFromGitHub {
-    owner = "dbt-labs";
-    repo = "dbt-snowflake";
-    rev = "refs/tags/v${version}";
-    hash = "sha256-jvhjf+Ce/oyHXFxMryz5Uy6Hq5Sx6vKgaGEJVAzqSdA=";
+  # missing tags on GitHub
+  src = fetchPypi {
+    pname = "dbt_snowflake";
+    inherit (finalAttrs) version;
+    hash = "sha256-Ysm6Sujp3YecPBpkJwncIVripkS97fUu3zklCmdh3I0=";
   };
 
-  build-system = [ setuptools ];
+  pythonRelaxDeps = [
+    "certifi"
+  ];
+
+  build-system = [ hatchling ];
 
   dependencies = [
     dbt-core
+    keyring
+    pyopenssl
     snowflake-connector-python
-  ] ++ snowflake-connector-python.optional-dependencies.secure-local-storage;
+  ];
 
-  nativeCheckInputs = [ pytestCheckHook ];
+  nativeCheckInputs = [
+    # tests/unit/test_private_keys.py imports Crypto
+    pycryptodome
+    pytestCheckHook
+  ];
 
-  pytestFlagsArray = [ "tests/unit" ];
+  enabledTestPaths = [ "tests/unit" ];
+
+  pytestFlags = [
+    # pyproject.toml specifies -n auto which only pytest-xdist understands
+    "--override-ini=addopts="
+  ];
 
   pythonImportsCheck = [ "dbt.adapters.snowflake" ];
 
-  meta = with lib; {
+  meta = {
     description = "Plugin enabling dbt to work with Snowflake";
-    homepage = "https://github.com/dbt-labs/dbt-snowflake";
-    changelog = "https://github.com/dbt-labs/dbt-snowflake/blob/${version}/CHANGELOG.md";
-    license = licenses.asl20;
-    maintainers = with maintainers; [ tjni ];
+    homepage = "https://github.com/dbt-labs/dbt-adapters/blob/main/dbt-snowflake";
+    changelog = "https://github.com/dbt-labs/dbt-adapters/blob/main/dbt-snowflake/CHANGELOG.md";
+    license = lib.licenses.asl20;
   };
-}
+})

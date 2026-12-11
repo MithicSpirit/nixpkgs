@@ -1,8 +1,7 @@
-import ./make-test-python.nix ({ lib, ... }:
+{ ... }:
 
 {
   name = "mailcatcher";
-  meta.maintainers = [ lib.maintainers.aanderse ];
 
   nodes.machine =
     { pkgs, ... }:
@@ -32,4 +31,4 @@ import ./make-test-python.nix ({ lib, ... }:
         "curl -f http://localhost:1080/messages/1.source"
     )
   '';
-})
+}

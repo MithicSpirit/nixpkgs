@@ -1,44 +1,60 @@
-{ lib
-, fetchurl
-, buildDunePackage
-, alcotest
-, dedukti
-, bindlib
-, camlp-streams
-, cmdliner
-, menhir
-, pratter
-, sedlex
-, stdlib-shims
-, timed
-, why3
-, yojson
+{
+  lib,
+  fetchurl,
+  fetchpatch,
+  buildDunePackage,
+  alcotest,
+  camlp-streams,
+  dream,
+  dune-site,
+  lwt_ppx,
+  menhir,
+  ppx_inline_test,
+  pratter,
+  sedlex,
+  timed,
+  why3,
+  yojson,
 }:
 
-buildDunePackage rec {
+buildDunePackage (finalAttrs: {
   pname = "lambdapi";
-  version = "2.3.1";
+  version = "4.0.0";
 
-  minimalOCamlVersion = "4.12";
+  minimalOCamlVersion = "4.14";
 
   src = fetchurl {
-    url = "https://github.com/Deducteam/lambdapi/releases/download/${version}/lambdapi-${version}.tbz";
-    hash = "sha256-7ww2TjVcbEQyfmLnnEhLGAjW4US9a4mdOfDJw6NR1fI=";
+    url = "https://github.com/Deducteam/lambdapi/releases/download/${finalAttrs.version}/lambdapi-${finalAttrs.version}.tbz";
+    hash = "sha256-Di5z4OoMZ08SY7+F7TRT7T1ghNOO6imXSgO6njgtKdc=";
   };
 
-  nativeBuildInputs = [ menhir ];
+  nativeBuildInputs = [
+    dream
+    menhir
+  ];
+  buildInputs = [ lwt_ppx ];
   propagatedBuildInputs = [
-    bindlib camlp-streams cmdliner pratter sedlex stdlib-shims timed why3 yojson
+    camlp-streams
+    dream
+    dune-site
+    ppx_inline_test
+    pratter
+    sedlex
+    timed
+    why3
+    yojson
   ];
 
-  checkInputs = [ alcotest dedukti ];
-  doCheck = false; # anomaly: Sys_error("/homeless-shelter/.why3.conf: No such file or directory")
+  checkInputs = [
+    alcotest
+  ];
+  doCheck = true;
 
-  meta = with lib; {
+  meta = {
     homepage = "https://github.com/Deducteam/lambdapi";
     description = "Proof assistant based on the λΠ-calculus modulo rewriting";
-    license = licenses.cecill21;
-    changelog = "https://github.com/Deducteam/lambdapi/raw/${version}/CHANGES.md";
-    maintainers = with maintainers; [ bcdarwin ];
+    license = lib.licenses.cecill21;
+    changelog = "https://github.com/Deducteam/lambdapi/raw/${finalAttrs.version}/CHANGES.md";
+    maintainers = with lib.maintainers; [ bcdarwin ];
   };
-}
+})

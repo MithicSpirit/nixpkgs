@@ -1,95 +1,174 @@
 {
   lib,
-  asn1crypto,
   buildPythonPackage,
-  certifi,
-  cffi,
-  charset-normalizer,
+  fetchFromGitHub,
+
+  # build-system
   cython,
-  fetchPypi,
-  filelock,
-  idna,
-  keyring,
-  oscrypto,
-  packaging,
-  pandas,
-  platformdirs,
-  pyarrow,
-  pycryptodomex,
-  pyjwt,
-  pyopenssl,
-  pythonOlder,
-  pytz,
-  requests,
+  editables,
+  hatchling,
+  mypy-protobuf,
   setuptools,
-  sortedcontainers,
+
+  # build inputs
+  cargo,
+  cmake,
+  protoc,
+  rustc,
+  rustPlatform,
+
+  # dependencies (including optional)
+  cryptography,
+  pandas,
+  protobuf,
+  pyarrow,
+  pytz,
   tomlkit,
-  typing-extensions,
-  wheel,
+
+  # check inputs
+  brotli,
+  hypothesis,
+  numpy,
+  pytest-rerunfailures,
+  pytest-timeout,
+  pytest-xdist,
+  pytestCheckHook,
+  requests,
+  tzdata,
+  zstandard,
+
+  # passthru
+  nix-update-script,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "snowflake-connector-python";
-  version = "3.12.1";
+  version = "5.2.0";
   pyproject = true;
 
-  disabled = pythonOlder "3.8";
+  src = fetchFromGitHub {
+    owner = "snowflakedb";
+    repo = "drivers";
+    tag = "snowflake-connector-python/${finalAttrs.version}";
+    hash = "sha256-DN0leGnaDXorOApbEnEnSdHGKK55v5h+LLGWBrwWrag=";
+  };
 
-  src = fetchPypi {
-    pname = "snowflake_connector_python";
-    inherit version;
-    hash = "sha256-5Dt9S0SI7Nl7W/YlOcxQLX6E2CFcVH6utN2SjAtyErk=";
+  sourceRoot = "${finalAttrs.src.name}/python";
+
+  cargoRoot = "..";
+
+  cargoDeps = rustPlatform.fetchCargoVendor {
+    inherit (finalAttrs)
+      pname
+      version
+      src
+      ;
+    hash = "sha256-bNaQWBONerocQhBVsZS54SQwZsurry6Q+0JjaI97VI8=";
   };
 
   build-system = [
     cython
+    editables
+    hatchling
+    mypy-protobuf
     setuptools
-    wheel
   ];
 
+  nativeBuildInputs = [
+    cargo
+    cmake
+    protoc
+    rustc
+    rustPlatform.cargoSetupHook
+  ];
+
+  # aws-lc-sys / zstd-sys build C code via cmake
+  dontUseCmakeConfigure = true;
+
+  env.PROTOC = lib.getExe' protoc "protoc";
+
+  preBuild = ''
+    export PROTO_CARGO_TARGET_DIR=$NIX_BUILD_TOP/proto-cargo-target
+    export CORE_CARGO_TARGET_DIR=$NIX_BUILD_TOP/core-cargo-target
+  '';
 
   dependencies = [
-    asn1crypto
-    certifi
-    cffi
-    charset-normalizer
-    filelock
-    idna
-    oscrypto
-    packaging
-    platformdirs
-    pycryptodomex
-    pyjwt
-    pyopenssl
+    cryptography
+    protobuf
     pytz
-    requests
-    sortedcontainers
     tomlkit
-    typing-extensions
   ];
 
-  passthru.optional-dependencies = {
+  pythonRelaxDeps = [
+    "protobuf"
+  ];
+
+  optional-dependencies = {
     pandas = [
       pandas
       pyarrow
     ];
-    secure-local-storage = [ keyring ];
+    pyarrow = [ pyarrow ];
   };
 
-  # Tests require encrypted secrets, see
-  # https://github.com/snowflakedb/snowflake-connector-python/tree/master/.github/workflows/parameters
-  doCheck = false;
+  preCheck = ''
+    export HOME=$(mktemp -d)
+  '';
 
-  pythonImportsCheck = [
-    "snowflake"
-    "snowflake.connector"
+  nativeCheckInputs = [
+    brotli
+    hypothesis
+    numpy
+    pytest-rerunfailures
+    pytest-timeout
+    pytest-xdist
+    pytestCheckHook
+    requests
+    tzdata
+    zstandard
+  ]
+  ++ lib.concatAttrValues finalAttrs.passthru.optional-dependencies;
+
+  enabledTestPaths = [ "tests/unit" ];
+
+  disabledTestPaths = [
+    # Requires a running WireMock server (Java jar not packaged)
+    "tests/unit/test_log_batch_telemetry_async.py"
   ];
 
-  meta = with lib; {
-    description = "Snowflake Connector for Python";
-    homepage = "https://github.com/snowflakedb/snowflake-connector-python";
-    changelog = "https://github.com/snowflakedb/snowflake-connector-python/blob/v${version}/DESCRIPTION.md";
-    license = licenses.asl20;
-    maintainers = [ ];
+  disabledTests = [
+    # Tests connect to the internet
+    "test_aks_path_plumbs_mi_token_to_api"
+    "test_status_when_num_of_chunks_is_zero"
+    "test_test_socket_get_cert"
+    # Missing .wiremock/wiremock-standalone.jar
+    "test_wiremock"
+    # Timing-sensitive, flaky on busy builders
+    "test_get_application_path_is_fast_on_deep_call_stacks"
+    # expectes an older (pinned) numpy
+    "test_dict_cursor_fetch_rows_are_dicts"
+  ];
+
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version-regex"
+      "^snowflake-connector-python/([0-9.]+)$"
+    ];
   };
-}
+
+  __darwinAllowLocalNetworking = true;
+
+  pythonImportsCheck = [
+    "snowflake.connector"
+    "snowflake.connector._core.sf_core_python"
+    "snowflake.connector._internal.arrow_stream_iterator"
+  ];
+
+  meta = {
+    description = "Snowflake Connector for Python";
+    homepage = "https://github.com/snowflakedb/drivers/tree/main/python";
+    changelog = "https://github.com/snowflakedb/drivers/blob/${finalAttrs.src.tag}/python/CHANGELOG.md";
+    license = lib.licenses.asl20;
+    maintainers = with lib.maintainers; [ sarahec ];
+  };
+})

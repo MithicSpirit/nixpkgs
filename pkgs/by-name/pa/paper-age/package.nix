@@ -1,27 +1,28 @@
-{ lib
-, rustPlatform
-, fetchFromGitHub
+{
+  lib,
+  rustPlatform,
+  fetchFromGitHub,
 }:
 
-rustPlatform.buildRustPackage rec {
+rustPlatform.buildRustPackage (finalAttrs: {
   pname = "paper-age";
-  version = "1.3.3";
+  version = "1.6.1";
 
   src = fetchFromGitHub {
     owner = "matiaskorhonen";
     repo = "paper-age";
-    rev = "v${version}";
-    hash = "sha256-XnJSsxWe4/NLOqBjU7++bwLtVfIR9n8hpBxL3K8Bmho=";
+    rev = "v${finalAttrs.version}";
+    hash = "sha256-BVHVM49YUIdkSmYkQmG7MrRQykC9Y6JtAEtylld4pro=";
   };
 
-  cargoHash = "sha256-808+lQxjE9dxgNZm/FuZwFuBFJgx/7kCpNn+FrMvuoY=";
+  cargoHash = "sha256-iM8jsQgfSG0Od1GycrX+TzJZ88SfW1nMMaY+LKaeBTY=";
 
-  meta = with lib; {
+  meta = {
     description = "Easy and secure paper backups of secrets";
     homepage = "https://github.com/matiaskorhonen/paper-age";
-    changelog = "https://github.com/matiaskorhonen/paper-age/blob/${src.rev}/CHANGELOG.md";
-    license = licenses.mit;
-    maintainers = with maintainers; [ tomfitzhenry ];
+    changelog = "https://github.com/matiaskorhonen/paper-age/blob/${finalAttrs.src.rev}/CHANGELOG.md";
+    license = lib.licenses.mit;
+    maintainers = [ ];
     mainProgram = "paper-age";
   };
-}
+})

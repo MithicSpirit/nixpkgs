@@ -2,50 +2,52 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
-  pythonOlder,
   pytestCheckHook,
   poetry-core,
-  datetime,
-  httplib2,
   icalendar,
+  pook,
   python-dateutil,
   pytz,
+  urllib3,
 }:
 
 buildPythonPackage rec {
   pname = "icalevents";
-  version = "0.1.27";
+  version = "0.3.1";
   pyproject = true;
 
-  disabled = pythonOlder "3.9";
-
   src = fetchFromGitHub {
-    owner = "jazzband";
-    repo = pname;
-    rev = "refs/tags/v${version}";
-    hash = "sha256-vSYQEJFBjXUF4WwEAtkLtcO3y/am00jGS+8Vj+JMMqQ=";
+    owner = "eigenmannmartin";
+    repo = "icalevents";
+    tag = version;
+    hash = "sha256-QDqmcZY/UANVKRjk1ZFEFHgrjtD+hXE4qd3tX64sE7c=";
   };
 
-  nativeBuildInputs = [
+  postPatch = ''
+    # icalendar 7.3 stores unrecognized X- properties as vUnknown, which no
+    # longer subclasses vText. The property value is unchanged.
+    # https://github.com/collective/icalendar/blob/v7.3.0/src/icalendar/prop/unknown.py
+    substituteInPlace test/test_icalevents.py \
+      --replace-fail "from icalendar.prop import vText" "from icalendar.prop import vUnknown" \
+      --replace-fail 'assertIsInstance(event.component["X-MICROSOFT-CDO-BUSYSTATUS"], vText)' \
+      'assertIsInstance(event.component["X-MICROSOFT-CDO-BUSYSTATUS"], vUnknown)'
+  '';
+
+  build-system = [
     poetry-core
   ];
 
-  propagatedBuildInputs = [
-    datetime
-    httplib2
+  dependencies = [
     icalendar
     python-dateutil
     pytz
+    urllib3
   ];
 
-  pythonRelaxDeps = [
-    "datetime"
-    "httplib2"
-    "icalendar"
-    "pytz"
+  nativeCheckInputs = [
+    pook
+    pytestCheckHook
   ];
-
-  nativeCheckInputs = [ pytestCheckHook ];
 
   disabledTests = [
     # Makes HTTP calls
@@ -55,11 +57,11 @@ buildPythonPackage rec {
 
   pythonImportsCheck = [ "icalevents" ];
 
-  meta = with lib; {
-    changelog = "https://github.com/jazzband/icalevents/releases/tag/v${version}";
+  meta = {
+    changelog = "https://github.com/eigenmannmartin/icalevents/releases/tag/${src.tag}";
     description = "Python module for iCal URL/file parsing and querying";
-    homepage = "https://github.com/jazzband/icalevents";
-    maintainers = with maintainers; [ jamiemagee ];
-    license = licenses.mit;
+    homepage = "https://github.com/eigenmannmartin/icalevents";
+    maintainers = with lib.maintainers; [ jamiemagee ];
+    license = lib.licenses.mit;
   };
 }

@@ -1,7 +1,6 @@
 {
   lib,
   buildPythonPackage,
-  pythonOlder,
   fetchFromGitHub,
 
   # build-system
@@ -11,25 +10,23 @@
   rope,
   python-lsp-server,
 
-  # checks
+  # tests
   pytestCheckHook,
 }:
 
-buildPythonPackage rec {
+buildPythonPackage (finalAttrs: {
   pname = "pylsp-rope";
-  version = "0.1.16";
+  version = "0.1.18";
   pyproject = true;
-
-  disabled = pythonOlder "3.6";
 
   src = fetchFromGitHub {
     owner = "python-rope";
     repo = "pylsp-rope";
-    rev = "refs/tags/${version}";
-    hash = "sha256-Mr+mWRvOXoy7+SosMae80o0V1jBMn1dEoGmaR/BGHrc=";
+    tag = finalAttrs.version;
+    hash = "sha256-WqjRHSsCMdsZ0uWcfHgx8O/LHOR3blW8yVKEQZtfvqs=";
   };
 
-  build-system =  [
+  build-system = [
     setuptools
   ];
 
@@ -45,8 +42,8 @@ buildPythonPackage rec {
   meta = {
     description = "Extended refactoring capabilities for Python LSP Server using Rope";
     homepage = "https://github.com/python-rope/pylsp-rope";
-    changelog = "https://github.com/python-rope/pylsp-rope/releases/tag/${version}";
+    changelog = "https://github.com/python-rope/pylsp-rope/releases/tag/${finalAttrs.src.tag}";
     license = lib.licenses.mit;
     maintainers = with lib.maintainers; [ GaetanLepage ];
   };
-}
+})

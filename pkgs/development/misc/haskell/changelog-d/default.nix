@@ -1,27 +1,54 @@
-{ mkDerivation, base, bytestring, cabal-install-parsers
-, Cabal-syntax, containers, directory, fetchFromGitea, filepath
-, generic-lens-lite, lib, mtl, optparse-applicative, parsec, pretty
-, regex-applicative, frontmatter
+{
+  mkDerivation,
+  base,
+  bytestring,
+  cabal-install-parsers,
+  Cabal-syntax,
+  containers,
+  directory,
+  fetchFromCodeberg,
+  filepath,
+  generic-lens-lite,
+  lib,
+  mtl,
+  optparse-applicative,
+  parsec,
+  pretty,
+  regex-applicative,
+  frontmatter,
 }:
-mkDerivation rec {
+mkDerivation {
   pname = "changelog-d";
-  version = "1.0";
-  src = fetchFromGitea {
-    domain = "codeberg.org";
+  version = "1.0.2-unstable-2026-10-25";
+  src = fetchFromCodeberg {
     owner = "fgaz";
     repo = "changelog-d";
-    rev = "v${version}";
-    hash = "sha256-cXczIJb5z+Obq13F90oWcgSN1JAVqRWWw4jp2HT5G5Y=";
+    rev = "99905fe1603a518300ac9b61e58ead8ba183c0cd";
+    hash = "sha256-XWM3hgjvW7zP3wfgZGxnUjflDwdh+fpKYlJ8j7L7o84=";
   };
   isLibrary = false;
   isExecutable = true;
   libraryHaskellDepends = [
-    base bytestring cabal-install-parsers Cabal-syntax containers
-    directory filepath generic-lens-lite mtl parsec pretty
-    regex-applicative frontmatter
+    base
+    bytestring
+    cabal-install-parsers
+    Cabal-syntax
+    containers
+    directory
+    filepath
+    generic-lens-lite
+    mtl
+    parsec
+    pretty
+    regex-applicative
+    frontmatter
   ];
   executableHaskellDepends = [
-    base bytestring Cabal-syntax directory filepath
+    base
+    bytestring
+    Cabal-syntax
+    directory
+    filepath
     optparse-applicative
   ];
   doHaddock = false;
